@@ -140,6 +140,33 @@ const MODEL_GATE = `(() => {
   return true;
 })()`;
 
+// Injected before a document loads. The first two workers the page creates fail to start
+// the way a real one does when its script cannot be loaded: the page can post to them,
+// they never answer, and the error event arrives on a later tick. Every worker after
+// that is the browser's real Worker, so a later attempt loads the real model. The
+// stand-in counts the workers it was asked for and which failed ones were terminated.
+const WORKER_STANDIN = `(() => {
+  const RealWorker = window.Worker;
+  const standin = { failures: 2, created: 0, real: 0, failed: [] };
+  const detail = 'The worker script could not be started (stand-in for this check).';
+  window.__workerStandin = standin;
+  window.Worker = class {
+    constructor(url, options) {
+      standin.created += 1;
+      if (standin.failures === 0) {
+        standin.real += 1;
+        return new RealWorker(url, options);
+      }
+      standin.failures -= 1;
+      const failed = { terminated: 0, onmessage: null, onerror: null, postMessage() {}, terminate() { failed.terminated += 1; } };
+      standin.failed.push(failed);
+      setTimeout(() => { if (failed.onerror) failed.onerror({ message: detail }); }, 0);
+      return failed;
+    }
+  };
+  return true;
+})()`;
+
 // The desk as the student sees it, plus the export the page would build right now.
 const DESK_STATE = `(() => ({
   feedback: document.querySelector('#feedback').value,
@@ -748,7 +775,7 @@ async function main() {
     });
 
 
-    await runSection('13. Rule-only fallback', async () => {
+    await runSection('13. Rule-only fallback and worker start retry', async () => {
     // 13. Rule-only fallback when the worker cannot start
     const fallback = await chrome.newPage();
     await fallback.setViewport(1440, 900);
@@ -766,6 +793,65 @@ async function main() {
     const fallbackState = await getState(fallback);
     check('rule-only analysis is labeled and never claims a strong link', fallbackState.engine === 'rules-only' && fallbackState.report.sentences.every((s) => s.label !== 'strong') && /Rule-only analysis is on/.test(await fallback.text('#model-state')), fallbackState.report.sentences.map((s) => s.label).join(','));
     await consoleClean(chrome, 'own artifact and fallback');
+
+    // The worker fails to start, which reaches the page as an error event. The student then
+    // presses the main button again rather than one of the two buttons it offers.
+    const retry = await chrome.newPage();
+    await retry.setViewport(1440, 900);
+    await retry.send('Page.addScriptToEvaluateOnNewDocument', { source: WORKER_STANDIN });
+    await retry.navigate(`${server.url}/`);
+    await retry.waitFor('Boolean(window.LinkBack && window.__workerStandin)', { timeout: 15000 });
+    await retry.click('[data-action="start-guided"]');
+    await retry.waitFor('!document.querySelector("#screen-desk").hidden', { timeout: 10000 });
+    await retry.click('[data-action="load-sample"]');
+    await retry.click('#analyze-button');
+    await retry.waitFor('!document.querySelector("#fallback-row").hidden', { timeout: 20000 });
+    const standin = () => retry.evaluate('(() => { const s = window.__workerStandin; return { created: s.created, real: s.real, terminated: s.failed.map((worker) => worker.terminated) }; })()');
+    const firstFailure = await retry.evaluate(DESK_STATE);
+    check(
+      'a worker that fails to start is reported with two ways forward, and the main button can be pressed again',
+      /The model could not load: The model worker failed to start: The worker script could not be started \(stand-in for this check\)\. You can try again, or continue with rule-only analysis/.test(firstFailure.modelState) && !firstFailure.fallbackHidden && !firstFailure.state.busy && firstFailure.state.model.ready === false && firstFailure.analyzeLabel === 'Analyze my feedback' && !firstFailure.analyzeDisabled,
+      firstFailure.modelState.slice(0, 96),
+    );
+
+    const retryStarted = Date.now();
+    await retry.click('#analyze-button');
+    let retrySettled = false;
+    for (let i = 0; i < 60; i += 1) {
+      await delay(100);
+      if (!(await getState(retry)).busy) {
+        retrySettled = true;
+        break;
+      }
+    }
+    INFO.workerStartRetryMs = Date.now() - retryStarted;
+    const secondFailure = await retry.evaluate(DESK_STATE);
+    const afterRetry = await standin();
+    check(
+      'after a failed start, the main button starts a new worker and reports a second failure instead of waiting',
+      retrySettled && secondFailure.analyzeLabel === 'Analyze my feedback' && secondFailure.ariaBusy === 'false' && !secondFailure.analyzeDisabled && secondFailure.reportHidden && !secondFailure.fallbackHidden && /The model worker failed to start:/.test(secondFailure.modelState) && secondFailure.state.model.ready === false && secondFailure.state.model.loading === false && secondFailure.state.model.loadError !== null && afterRetry.created === 2 && afterRetry.real === 0 && afterRetry.terminated.join(',') === '1,1',
+      `${retrySettled ? `desk free after ${INFO.workerStartRetryMs} ms` : `desk still busy after ${INFO.workerStartRetryMs} ms`}, ${afterRetry.created} workers created, terminated ${afterRetry.terminated.join(', ')}`,
+    );
+
+    await retry.click('[data-action="restart"]');
+    const afterRestart = await retry.evaluate(DESK_STATE);
+    check(
+      'Start over after a failed worker start shows the failure and its two buttons, not a download that is not running',
+      afterRestart.feedback === '' && afterRestart.analyzeDisabled && !afterRestart.state.busy && !afterRestart.fallbackHidden && /The model could not load: The model worker failed to start:/.test(afterRestart.modelState) && afterRestart.state.model.ready === false && afterRestart.state.model.loading === false && afterRestart.state.model.loadError !== null,
+      `status: ${afterRestart.modelState.slice(0, 96)}`,
+    );
+
+    await retry.click('[data-action="load-sample"]');
+    await retry.click('#analyze-button');
+    await waitReport(retry, 1, 120000);
+    const recovered = await getState(retry);
+    const afterRecovery = await standin();
+    check(
+      'the analysis after two failed starts creates the real worker, loads the model and produces a report',
+      recovered.historyLength === 1 && recovered.engine === 'minilm-wasm' && recovered.model.ready && recovered.model.loadError === null && (await retry.evaluate('document.querySelector("#fallback-row").hidden')) && afterRecovery.created === 3 && afterRecovery.real === 1,
+      `${afterRecovery.created} workers created, ${afterRecovery.real} of them real, engine ${recovered.engine}`,
+    );
+    await consoleClean(chrome, 'worker start retry');
     });
 
 
@@ -790,12 +876,16 @@ async function main() {
     await page.waitFor('!document.querySelector("#screen-methods").hidden', { timeout: 5000 });
     const methodsText = await page.text('#screen-methods');
     check('methods screen states model, licenses, limits and privacy boundary', /all-MiniLM-L6-v2/.test(methodsText) && /Apache-2.0/.test(methodsText) && /No classroom trial/.test(methodsText) && /writes nothing to localStorage or sessionStorage/.test(methodsText));
-    for (const width of [1440, 1024, 390]) {
+    INFO.methodsDiagram = {};
+    const measureDiagram = async (width) => {
       await page.setViewport(width, 900);
       await delay(250);
       const geometry = await page.evaluate(`(() => {
         const svg = [...document.querySelectorAll('.diagram svg')].find((node) => getComputedStyle(node).display !== 'none');
         const padding = 2;
+        // Text is drawn at its authored size times the scale of the diagram.
+        const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+        const smallestText = Math.min(...[...svg.querySelectorAll('text')].map((text) => parseFloat(getComputedStyle(text).fontSize) * scale));
         const spills = [...svg.querySelectorAll('.diagram-box')].flatMap((box, boxIndex) => {
           const rect = box.querySelector('rect').getBBox();
           return [...box.querySelectorAll('text')].map((text) => {
@@ -817,14 +907,24 @@ async function main() {
           }
         }
         const overflow = { scroll: document.documentElement.scrollWidth, inner: window.innerWidth };
-        return { spills, overlaps, overflow };
+        return { drawn: svg.getAttribute('class'), smallestText, spills, overlaps, overflow };
       })()`);
+      INFO.methodsDiagram[width] = { drawn: geometry.drawn, smallestTextPx: Number(geometry.smallestText.toFixed(2)) };
       check(`methods diagram text stays inside its boxes with no overlap at ${width}px`, geometry.spills.length === 0 && geometry.overlaps.length === 0, `spills ${JSON.stringify(geometry.spills)}, overlaps ${JSON.stringify(geometry.overlaps)}`);
       check(`methods screen has no horizontal overflow at ${width}px`, geometry.overflow.scroll <= geometry.overflow.inner + 1, `scrollWidth ${geometry.overflow.scroll}, viewport ${geometry.overflow.inner}`);
-    }
+      if (width >= 609) {
+        check(`methods diagram text is at least 12 px tall at ${width}px`, geometry.smallestText >= 12, `${geometry.drawn} diagram, smallest text ${geometry.smallestText.toFixed(2)} px`);
+      }
+    };
+    for (const width of [1440, 1024, 390]) await measureDiagram(width);
     await page.setViewport(1440, 900);
     await delay(250);
     await page.screenshot(join(SHOTS, 'methods-1440.png'), { fullPage: true });
+    // The screenshot is taken where it always was, after the same three widths. The narrower
+    // widths are measured afterwards. 821 px is the first width that draws the desktop diagram.
+    for (const width of [821, 800, 768, 609]) await measureDiagram(width);
+    await page.setViewport(1440, 900);
+    await delay(250);
     });
 
 

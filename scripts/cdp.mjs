@@ -22,6 +22,11 @@ export async function launchChrome({ profileDir, width = 1440, height = 900, dow
   await mkdir(profileDir, { recursive: true });
   const args = [
     '--headless=new',
+    // macOS gives the page either a classic scrollbar, which takes about 15 px of the
+    // layout width, or an overlay one that takes none, depending on the pointing devices
+    // connected at launch. Hidden scrollbars keep the layout as wide as the viewport in
+    // every run, as it was in the records committed before this flag.
+    '--hide-scrollbars',
     '--mute-audio',
     '--no-first-run',
     '--no-default-browser-check',

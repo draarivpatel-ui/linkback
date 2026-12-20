@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-20T21:15:34.369Z",
+  "generatedAt": "2026-12-20T22:52:05.016Z",
   "browser": "Google Chrome, headless, throwaway profile",
-  "checks": 98,
-  "passed": 98,
+  "checks": 117,
+  "passed": 117,
   "failed": 0,
   "results": [
     {
@@ -78,12 +78,12 @@
     {
       "name": "the page stays responsive while the model loads and runs (inference in a worker)",
       "pass": true,
-      "detail": "longest main-thread stall 56 ms over 34 timer ticks"
+      "detail": "longest main-thread stall 64 ms over 25 timer ticks"
     },
     {
       "name": "first analysis uses the local model",
       "pass": true,
-      "detail": "minilm-wasm, 1056 ms including download"
+      "detail": "minilm-wasm, 860 ms including download"
     },
     {
       "name": "download progress is hidden once the model is ready",
@@ -218,7 +218,7 @@
     {
       "name": "Markdown export contains the report sections and the uncertainty statement",
       "pass": true,
-      "detail": "4979 characters, linkback-report-bean-growth-20261220-2115.md"
+      "detail": "4979 characters, linkback-report-bean-growth-20261220-2251.md"
     },
     {
       "name": "JSON export has the report schema and every sentence",
@@ -233,7 +233,7 @@
     {
       "name": "real downloads of the Markdown and JSON reports match the exported text",
       "pass": true,
-      "detail": "linkback-report-bean-growth-20261220-2115.md, linkback-report-bean-growth-20261220-2115.json"
+      "detail": "linkback-report-bean-growth-20261220-2251.md, linkback-report-bean-growth-20261220-2251.json"
     },
     {
       "name": "no console errors, failed loads or HTTP errors (guided flow)",
@@ -426,9 +426,34 @@
       "detail": "none reported"
     },
     {
+      "name": "a worker that fails to start is reported with two ways forward, and the main button can be pressed again",
+      "pass": true,
+      "detail": "The model could not load: The model worker failed to start: The worker script could not be start"
+    },
+    {
+      "name": "after a failed start, the main button starts a new worker and reports a second failure instead of waiting",
+      "pass": true,
+      "detail": "desk free after 103 ms, 2 workers created, terminated 1, 1"
+    },
+    {
+      "name": "Start over after a failed worker start shows the failure and its two buttons, not a download that is not running",
+      "pass": true,
+      "detail": "status: The model could not load: The model worker failed to start: The worker script could not be start"
+    },
+    {
+      "name": "the analysis after two failed starts creates the real worker, loads the model and produces a report",
+      "pass": true,
+      "detail": "3 workers created, 1 of them real, engine minilm-wasm"
+    },
+    {
+      "name": "no console errors, failed loads or HTTP errors (worker start retry)",
+      "pass": true,
+      "detail": "none reported"
+    },
+    {
       "name": "the site works when hosted under a path prefix",
       "pass": true,
-      "detail": "http://127.0.0.1:52609/linkback"
+      "detail": "http://127.0.0.1:52713/linkback"
     },
     {
       "name": "under the prefix, model files load from the prefixed path",
@@ -456,6 +481,11 @@
       "detail": "scrollWidth 1440, viewport 1440"
     },
     {
+      "name": "methods diagram text is at least 12 px tall at 1440px",
+      "pass": true,
+      "detail": "diagram-desktop diagram, smallest text 13.43 px"
+    },
+    {
       "name": "methods diagram text stays inside its boxes with no overlap at 1024px",
       "pass": true,
       "detail": "spills [], overlaps []"
@@ -466,6 +496,11 @@
       "detail": "scrollWidth 1024, viewport 1024"
     },
     {
+      "name": "methods diagram text is at least 12 px tall at 1024px",
+      "pass": true,
+      "detail": "diagram-desktop diagram, smallest text 13.43 px"
+    },
+    {
       "name": "methods diagram text stays inside its boxes with no overlap at 390px",
       "pass": true,
       "detail": "spills [], overlaps []"
@@ -474,6 +509,66 @@
       "name": "methods screen has no horizontal overflow at 390px",
       "pass": true,
       "detail": "scrollWidth 390, viewport 390"
+    },
+    {
+      "name": "methods diagram text stays inside its boxes with no overlap at 821px",
+      "pass": true,
+      "detail": "spills [], overlaps []"
+    },
+    {
+      "name": "methods screen has no horizontal overflow at 821px",
+      "pass": true,
+      "detail": "scrollWidth 821, viewport 821"
+    },
+    {
+      "name": "methods diagram text is at least 12 px tall at 821px",
+      "pass": true,
+      "detail": "diagram-desktop diagram, smallest text 12.72 px"
+    },
+    {
+      "name": "methods diagram text stays inside its boxes with no overlap at 800px",
+      "pass": true,
+      "detail": "spills [], overlaps []"
+    },
+    {
+      "name": "methods screen has no horizontal overflow at 800px",
+      "pass": true,
+      "detail": "scrollWidth 800, viewport 800"
+    },
+    {
+      "name": "methods diagram text is at least 12 px tall at 800px",
+      "pass": true,
+      "detail": "diagram-mobile diagram, smallest text 16.00 px"
+    },
+    {
+      "name": "methods diagram text stays inside its boxes with no overlap at 768px",
+      "pass": true,
+      "detail": "spills [], overlaps []"
+    },
+    {
+      "name": "methods screen has no horizontal overflow at 768px",
+      "pass": true,
+      "detail": "scrollWidth 768, viewport 768"
+    },
+    {
+      "name": "methods diagram text is at least 12 px tall at 768px",
+      "pass": true,
+      "detail": "diagram-mobile diagram, smallest text 16.00 px"
+    },
+    {
+      "name": "methods diagram text stays inside its boxes with no overlap at 609px",
+      "pass": true,
+      "detail": "spills [], overlaps []"
+    },
+    {
+      "name": "methods screen has no horizontal overflow at 609px",
+      "pass": true,
+      "detail": "scrollWidth 609, viewport 609"
+    },
+    {
+      "name": "methods diagram text is at least 12 px tall at 609px",
+      "pass": true,
+      "detail": "diagram-mobile diagram, smallest text 16.00 px"
     },
     {
       "name": "rule-based signals agree with every expected fixture label",
@@ -497,15 +592,46 @@
     }
   ],
   "measurements": {
-    "shellReadyMs": 43,
-    "firstAnalysisMs": 1056,
-    "maxMainThreadLatenessMs": 56,
-    "timerTicksDuringAnalysis": 34,
-    "repeatAnalysisMs": 457,
+    "shellReadyMs": 53,
+    "firstAnalysisMs": 860,
+    "maxMainThreadLatenessMs": 64,
+    "timerTicksDuringAnalysis": 25,
+    "repeatAnalysisMs": 610,
     "requestCount": 23,
     "vendorBytesServed": 8,
-    "warmAnalysisMs": 919,
+    "workerStartRetryMs": 103,
+    "warmAnalysisMs": 2779,
     "prefixVendorRequests": 8,
+    "methodsDiagram": {
+      "390": {
+        "drawn": "diagram-mobile",
+        "smallestTextPx": 11.33
+      },
+      "609": {
+        "drawn": "diagram-mobile",
+        "smallestTextPx": 16
+      },
+      "768": {
+        "drawn": "diagram-mobile",
+        "smallestTextPx": 16
+      },
+      "800": {
+        "drawn": "diagram-mobile",
+        "smallestTextPx": 16
+      },
+      "821": {
+        "drawn": "diagram-desktop",
+        "smallestTextPx": 12.72
+      },
+      "1024": {
+        "drawn": "diagram-desktop",
+        "smallestTextPx": 13.43
+      },
+      "1440": {
+        "drawn": "diagram-desktop",
+        "smallestTextPx": 13.43
+      }
+    },
     "fixtureAgreement": {
       "grounding": "17/20",
       "specificity": "20/20",

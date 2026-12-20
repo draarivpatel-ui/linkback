@@ -13,8 +13,9 @@ export function createEmbedBridge({ onProgress, onLog } = {}) {
 
   function ensureWorker() {
     if (worker) return worker;
-    worker = new Worker(new URL('./model-worker.js', import.meta.url), { type: 'module' });
-    worker.onmessage = (event) => {
+    const created = new Worker(new URL('./model-worker.js', import.meta.url), { type: 'module' });
+    worker = created;
+    created.onmessage = (event) => {
       const data = event.data ?? {};
       if (data.type === 'progress') {
         onProgress?.(data);
@@ -30,13 +31,21 @@ export function createEmbedBridge({ onProgress, onLog } = {}) {
       if (data.type === 'error') entry.reject(new Error(data.message ?? 'The model worker reported an error.'));
       else entry.resolve(data);
     };
-    worker.onerror = (event) => {
+    created.onerror = (event) => {
+      if (worker !== created) return; // a worker that was already discarded reports nothing
       const message = event.message ? `The model worker failed to start: ${event.message}` : 'The model worker failed to start.';
       rejectAll(new Error(message));
       loading = null;
       ready = false;
+      // A worker that failed to start answers no later message and does not report the
+      // failure a second time, so it is discarded. The next request creates a new worker,
+      // which either starts or fails again and is reported again.
+      worker = null;
+      created.onmessage = null;
+      created.onerror = null;
+      created.terminate();
     };
-    return worker;
+    return created;
   }
 
   function rejectAll(error) {

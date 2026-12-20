@@ -944,8 +944,13 @@ progress {
   text-anchor: middle;
 }
 
+/* The stacked diagram is drawn for a phone. Where it is shown on a wider screen it keeps
+   that width and is centred, so its text stays near the size of the page text instead of
+   growing with the figure. */
 .diagram svg.diagram-mobile {
   display: none;
+  max-width: 30rem;
+  margin: 0 auto;
 }
 
 .diagram-text {
@@ -1067,7 +1072,9 @@ code {
   }
 }
 
-@media (max-width: 38rem) {
+/* The desktop diagram shrinks with the figure, and below a 778 px viewport its smallest
+   text would fall under 12 px. The stacked diagram is shown up to 820 px instead. */
+@media (max-width: 51.25rem) {
   .diagram svg.diagram-desktop {
     display: none;
   }

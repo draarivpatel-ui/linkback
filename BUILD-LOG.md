@@ -135,3 +135,26 @@ round closes those items. The code, tests and documentation in this round were w
 - Headless Chrome: 98 of 98 checks passing, run through the shared browser lock on a throwaway profile that was
   removed afterwards. The records in `validation/` and the screenshots are from the passing run.
 - Honesty harness of the build station: 39 files audited, 0 violations.
+
+## Review fixes at Sun, 20 Dec 2026 22:52:47 GMT
+
+The third independent review of commit `831f05f` found no P1 or P2 item and two small P3 items. This round closes both. The code, tests and documentation in this round were written by an AI coding agent. The time in this heading was read from the clock of the build machine, in UTC, after the verification run. It was not read from a live server, because this round made no request to any other site.
+
+- **A model worker that fails to start.** The bridge now discards a worker that fails to start and ends it. Before, it kept that worker. A worker that failed to start answers no later message, so a second attempt from the main "Analyze my feedback" button waited until the page was reloaded. The next request now creates a new worker. It either starts, or it fails again, and the second failure is reported with the same two buttons. After a failure, Start over shows the failure and its buttons instead of a download that is not running. Six unit tests cover the bridge with a stand-in worker. Four of them fail on the bridge of the reviewed commit.
+- **Methods diagram from 609 px to 820 px.** The desktop diagram shrinks with the figure, and below a 778 px viewport its smallest text fell under 12 px, down to 9.18 px at 609 px. The stacked diagram drawn for phones is now shown up to 820 px. On wider screens it keeps the width of a phone and is centred, so its smallest text is 16 px from 609 px to 820 px, the size of the page text beside it. The desktop diagram is unchanged and is first shown at 821 px, where its smallest text is 12.72 px. At 390 px the stacked diagram is unchanged, with a smallest text of 11.33 px.
+- **Diagram checks.** The browser check now measures the diagram at seven widths: 1440, 1024, 821, 800, 768, 609 and 390 px. At each width no text leaves its box, no two texts overlap and the page has no horizontal overflow. At every width from 609 px up, the smallest text must be at least 12 px. The measured sizes are recorded in `validation/browser-check-results.json`.
+- **Scrollbars in the browser check.** macOS gives a page either a classic scrollbar, which takes about 15 px of the layout width, or an overlay one that takes none. It chooses by the pointing devices connected when the browser starts. During this round the check began to run with a classic scrollbar. That made every page 15 px narrower and would have changed the width of the screenshots. The browser started by the check now hides its scrollbars, which gives the full-width layout of the records committed before this round. With that launcher, the check script of the previous commit reproduces three of its five screenshots byte for byte. The methods screenshot differs only in its "last run" line, and the 1440 px report in 56 scattered pixels.
+- Unit tests: 112 tests, 112 passing.
+- Headless Chrome: 117 of 117 checks passing, run through the shared browser lock on a throwaway profile that was
+  removed afterwards. The records in `validation/` and the screenshots are from the passing run. Nineteen checks
+  were added. None was removed, and none of the earlier checks changed its pass state. Run against the code of the
+  reviewed commit, the new checks fail as the review described: the desk is still busy after 6 seconds with one
+  worker created and none discarded, Start over reports a download that is not running, the next analysis does not
+  finish, and the smallest diagram text is 11.83 px at 768 px and 9.18 px at 609 px.
+- Screenshots against the previous commit: three of the five are byte-identical. The 1440 px report differs in 56
+  scattered pixels, each by at most 15 levels out of 255, as it also does between runs of the unchanged check. The
+  methods screenshot differs in its "last run" line and in the antialiasing along the edges of the diagram's
+  strokes, each pixel there by at most 63 levels. No text, box or arrow moved.
+- The fixture record is unchanged apart from its timestamp. Agreement stays at 17 of 20 for evidence links and
+  20 of 20 for each of the other three signals.
+- The honesty harness of the build station was not run in this round.
