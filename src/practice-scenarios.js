@@ -97,8 +97,8 @@ export function getScenario(id) {
   return SCENARIOS.find((scenario) => scenario.id === id) ?? null;
 }
 
-// Feedback examples written for this project. Each one has an expected label, fixed
-// in advance from the category it was written to represent.
+// Feedback examples written for this project. Each one has an expected label chosen
+// when the sentence was written.
 // The validation run compares the system's output with these labels and reports
 // every agreement and disagreement. This is a small smoke check of the thresholds,
 // not a measure of real-world accuracy.

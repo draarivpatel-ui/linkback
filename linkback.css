@@ -929,6 +929,25 @@ progress {
   stroke: var(--evidence);
 }
 
+.diagram-parallel rect {
+  fill: none;
+  stroke: var(--rule-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.diagram-parallel-label {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink-muted);
+  text-anchor: middle;
+}
+
+.diagram svg.diagram-mobile {
+  display: none;
+}
+
 .diagram-text {
   font-family: var(--sans);
   font-size: 15px;
@@ -1045,6 +1064,16 @@ code {
   .panel-artifact {
     position: static;
     max-height: none;
+  }
+}
+
+@media (max-width: 38rem) {
+  .diagram svg.diagram-desktop {
+    display: none;
+  }
+
+  .diagram svg.diagram-mobile {
+    display: block;
   }
 }
 

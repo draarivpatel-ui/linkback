@@ -141,54 +141,120 @@
       <section class="methods-block" aria-labelledby="flow-title">
         <h3 id="flow-title">How a check runs</h3>
         <figure class="diagram">
-          <svg viewBox="0 0 720 560" role="img" aria-labelledby="diagram-title diagram-desc" preserveAspectRatio="xMidYMin meet">
+          <svg class="diagram-desktop" viewBox="0 0 720 600" role="img" aria-labelledby="diagram-title diagram-desc" preserveAspectRatio="xMidYMin meet">
             <title id="diagram-title">LinkBack data flow</title>
             <desc id="diagram-desc">Artifact text, feedback text and the hidden issue bank are split into sentences. A background worker turns each sentence into a vector with a small language model. Three analyzers use those vectors to find evidence links, comment quality and issue coverage. A coordinator merges the results into an evidence report and a revision comparison.</desc>
             <g class="diagram-box">
-              <rect x="200" y="12" width="320" height="52" rx="8"></rect>
-              <text x="360" y="33" class="diagram-text">Artifact, your feedback, hidden issue bank</text>
-              <text x="360" y="52" class="diagram-sub">your text stays in this browser</text>
+              <rect x="150" y="12" width="420" height="56" rx="8"></rect>
+              <text x="360" y="34" class="diagram-text">Artifact, your feedback, hidden issue bank</text>
+              <text x="360" y="53" class="diagram-sub">your text stays in this browser</text>
             </g>
-            <g class="diagram-arrow"><path d="M360 64 L360 88"></path><path d="M354 82 L360 90 L366 82"></path></g>
+            <g class="diagram-arrow"><path d="M360 68 L360 90"></path><path d="M354 84 L360 92 L366 84"></path></g>
             <g class="diagram-box">
-              <rect x="200" y="92" width="320" height="44" rx="8"></rect>
-              <text x="360" y="120" class="diagram-text">Text preparation: sentences, exact offsets, word features</text>
+              <rect x="150" y="96" width="420" height="56" rx="8"></rect>
+              <text x="360" y="117" class="diagram-text">Text preparation</text>
+              <text x="360" y="136" class="diagram-sub">sentences, exact offsets, word features</text>
             </g>
-            <g class="diagram-arrow"><path d="M360 136 L360 160"></path><path d="M354 154 L360 162 L366 154"></path></g>
+            <g class="diagram-arrow"><path d="M360 152 L360 174"></path><path d="M354 168 L360 176 L366 168"></path></g>
             <g class="diagram-box diagram-model">
-              <rect x="200" y="164" width="320" height="52" rx="8"></rect>
-              <text x="360" y="185" class="diagram-text">Background worker: all-MiniLM-L6-v2 (quantized)</text>
-              <text x="360" y="204" class="diagram-sub">384 numbers per sentence, run through WebAssembly</text>
+              <rect x="150" y="180" width="420" height="56" rx="8"></rect>
+              <text x="360" y="201" class="diagram-text">Background worker: all-MiniLM-L6-v2</text>
+              <text x="360" y="220" class="diagram-sub">quantized, 384 numbers per sentence, WebAssembly</text>
             </g>
-            <g class="diagram-arrow"><path d="M360 216 L360 240"></path><path d="M240 240 L480 240"></path><path d="M240 240 L240 256"></path><path d="M480 240 L480 256"></path><path d="M360 240 L360 256"></path><path d="M234 250 L240 258 L246 250"></path><path d="M354 250 L360 258 L366 250"></path><path d="M474 250 L480 258 L486 250"></path></g>
+            <g class="diagram-arrow"><path d="M360 236 L360 252"></path><path d="M240 252 L480 252"></path><path d="M240 252 L240 260"></path><path d="M480 252 L480 260"></path><path d="M360 252 L360 260"></path><path d="M234 258 L240 266 L246 258"></path><path d="M354 258 L360 266 L366 258"></path><path d="M474 258 L480 266 L486 258"></path></g>
             <g class="diagram-box">
-              <rect x="24" y="260" width="216" height="52" rx="8"></rect>
-              <text x="132" y="281" class="diagram-text">Evidence links</text>
-              <text x="132" y="300" class="diagram-sub">which artifact sentence each comment points at</text>
-            </g>
-            <g class="diagram-box">
-              <rect x="252" y="260" width="216" height="52" rx="8"></rect>
-              <text x="360" y="281" class="diagram-text">Comment quality</text>
-              <text x="360" y="300" class="diagram-sub">detail, next step and tone from fixed rules</text>
+              <rect x="24" y="270" width="216" height="72" rx="8"></rect>
+              <text x="132" y="291" class="diagram-text">Evidence links</text>
+              <text x="132" y="310" class="diagram-sub">which artifact sentence</text>
+              <text x="132" y="326" class="diagram-sub">each comment points at</text>
             </g>
             <g class="diagram-box">
-              <rect x="480" y="260" width="216" height="52" rx="8"></rect>
-              <text x="588" y="281" class="diagram-text">Issue coverage</text>
-              <text x="588" y="300" class="diagram-sub">practice scenarios only, never invented</text>
+              <rect x="252" y="270" width="216" height="72" rx="8"></rect>
+              <text x="360" y="291" class="diagram-text">Comment quality</text>
+              <text x="360" y="310" class="diagram-sub">detail, next step and tone</text>
+              <text x="360" y="326" class="diagram-sub">from fixed rules</text>
             </g>
-            <g class="diagram-arrow"><path d="M132 312 L132 336"></path><path d="M360 312 L360 336"></path><path d="M588 312 L588 336"></path><path d="M132 336 L588 336"></path><path d="M360 336 L360 352"></path><path d="M354 346 L360 354 L366 346"></path></g>
             <g class="diagram-box">
-              <rect x="200" y="356" width="320" height="52" rx="8"></rect>
-              <text x="360" y="377" class="diagram-text">Coordinator</text>
-              <text x="360" y="396" class="diagram-sub">conflict rules, capped boosts, separate dimensions, no grade</text>
+              <rect x="480" y="270" width="216" height="72" rx="8"></rect>
+              <text x="588" y="291" class="diagram-text">Issue coverage</text>
+              <text x="588" y="310" class="diagram-sub">practice scenarios only</text>
+              <text x="588" y="326" class="diagram-sub">never invented</text>
             </g>
-            <g class="diagram-arrow"><path d="M360 408 L360 432"></path><path d="M354 426 L360 434 L366 426"></path></g>
+            <g class="diagram-arrow"><path d="M132 342 L132 364"></path><path d="M360 342 L360 364"></path><path d="M588 342 L588 364"></path><path d="M132 364 L588 364"></path><path d="M360 364 L360 374"></path><path d="M354 368 L360 376 L366 368"></path></g>
             <g class="diagram-box">
-              <rect x="200" y="436" width="320" height="52" rx="8"></rect>
-              <text x="360" y="457" class="diagram-text">Evidence report and revision comparison</text>
-              <text x="360" y="476" class="diagram-sub">scores and sentence pairs are shown, never hidden</text>
+              <rect x="150" y="384" width="420" height="72" rx="8"></rect>
+              <text x="360" y="405" class="diagram-text">Coordinator</text>
+              <text x="360" y="424" class="diagram-sub">conflict rules and capped boosts</text>
+              <text x="360" y="440" class="diagram-sub">separate dimensions, no grade</text>
             </g>
-            <text x="360" y="528" class="diagram-foot">No server. No account. No generated text. No inference API.</text>
+            <g class="diagram-arrow"><path d="M360 456 L360 478"></path><path d="M354 472 L360 480 L366 472"></path></g>
+            <g class="diagram-box">
+              <rect x="150" y="484" width="420" height="60" rx="8"></rect>
+              <text x="360" y="506" class="diagram-text">Evidence report and revision comparison</text>
+              <text x="360" y="525" class="diagram-sub">scores and sentence pairs shown, never hidden</text>
+            </g>
+            <text x="360" y="580" class="diagram-foot">No server. No account. No generated text. No inference API.</text>
+          </svg>
+          <svg class="diagram-mobile" viewBox="0 0 360 800" role="img" aria-labelledby="diagram-mobile-title diagram-mobile-desc" preserveAspectRatio="xMidYMin meet">
+            <title id="diagram-mobile-title">LinkBack data flow</title>
+            <desc id="diagram-mobile-desc">Artifact text, feedback text and the hidden issue bank are split into sentences. A background worker turns each sentence into a vector with a small language model. Three parallel analyzers use those vectors. A coordinator merges the results into an evidence report and a revision comparison.</desc>
+            <g class="diagram-box">
+              <rect x="20" y="10" width="320" height="56" rx="8"></rect>
+              <text x="180" y="32" class="diagram-text">Artifact and your feedback</text>
+              <text x="180" y="51" class="diagram-sub">plus the hidden issue bank</text>
+            </g>
+            <g class="diagram-arrow"><path d="M180 66 L180 86"></path><path d="M174 80 L180 88 L186 80"></path></g>
+            <g class="diagram-box">
+              <rect x="20" y="92" width="320" height="56" rx="8"></rect>
+              <text x="180" y="114" class="diagram-text">Text preparation</text>
+              <text x="180" y="133" class="diagram-sub">sentences, exact offsets, word features</text>
+            </g>
+            <g class="diagram-arrow"><path d="M180 148 L180 168"></path><path d="M174 162 L180 170 L186 162"></path></g>
+            <g class="diagram-box diagram-model">
+              <rect x="20" y="176" width="320" height="72" rx="8"></rect>
+              <text x="180" y="197" class="diagram-text">Background worker: all-MiniLM-L6-v2</text>
+              <text x="180" y="216" class="diagram-sub">quantized, 384 numbers per sentence</text>
+              <text x="180" y="232" class="diagram-sub">run through WebAssembly</text>
+            </g>
+            <g class="diagram-arrow"><path d="M180 248 L180 268"></path><path d="M174 262 L180 270 L186 262"></path></g>
+            <g class="diagram-parallel">
+              <rect x="16" y="276" width="328" height="262" rx="10"></rect>
+              <text x="180" y="298" class="diagram-parallel-label">Three parallel checks</text>
+            </g>
+            <g class="diagram-box">
+              <rect x="32" y="310" width="296" height="64" rx="8"></rect>
+              <text x="180" y="330" class="diagram-text">Evidence links</text>
+              <text x="180" y="348" class="diagram-sub">which artifact sentence</text>
+              <text x="180" y="363" class="diagram-sub">each comment points at</text>
+            </g>
+            <g class="diagram-box">
+              <rect x="32" y="386" width="296" height="64" rx="8"></rect>
+              <text x="180" y="406" class="diagram-text">Comment quality</text>
+              <text x="180" y="424" class="diagram-sub">detail, next step and tone</text>
+              <text x="180" y="439" class="diagram-sub">from fixed rules</text>
+            </g>
+            <g class="diagram-box">
+              <rect x="32" y="462" width="296" height="64" rx="8"></rect>
+              <text x="180" y="482" class="diagram-text">Issue coverage</text>
+              <text x="180" y="500" class="diagram-sub">practice scenarios only</text>
+              <text x="180" y="515" class="diagram-sub">never invented</text>
+            </g>
+            <g class="diagram-arrow"><path d="M180 538 L180 560"></path><path d="M174 554 L180 562 L186 554"></path></g>
+            <g class="diagram-box">
+              <rect x="20" y="568" width="320" height="76" rx="8"></rect>
+              <text x="180" y="589" class="diagram-text">Coordinator</text>
+              <text x="180" y="608" class="diagram-sub">conflict rules and capped boosts</text>
+              <text x="180" y="624" class="diagram-sub">separate dimensions, no grade</text>
+            </g>
+            <g class="diagram-arrow"><path d="M180 644 L180 664"></path><path d="M174 658 L180 666 L186 658"></path></g>
+            <g class="diagram-box">
+              <rect x="20" y="672" width="320" height="64" rx="8"></rect>
+              <text x="180" y="691" class="diagram-text">Evidence report</text>
+              <text x="180" y="709" class="diagram-sub">with the revision comparison</text>
+              <text x="180" y="724" class="diagram-sub">scores and sentence pairs shown</text>
+            </g>
+            <text x="180" y="762" class="diagram-foot">No server. No account.</text>
+            <text x="180" y="780" class="diagram-foot">No generated text. No inference API.</text>
           </svg>
           <figcaption>Every number in the report can be traced to a pair of sentences and a fixed rule.</figcaption>
         </figure>
@@ -218,6 +284,7 @@
             <ul>
               <li>find the artifact sentence most related to each feedback sentence</li>
               <li>show the similarity value and the exact pair behind every link</li>
+              <li>use a sentence number you name as direct evidence and show the closest sentence by meaning when it differs</li>
               <li>flag praise or criticism that names no specific detail</li>
               <li>flag a problem stated with no suggested next step</li>
               <li>flag insulting wording and all-or-nothing wording</li>
@@ -243,7 +310,7 @@
         <div id="validation-summary" class="validation" aria-live="polite">
           <p>The summary of the last recorded validation run appears here.</p>
         </div>
-        <p class="field-note">The fixtures are 20 feedback sentences written for this project, each with an expected label fixed in advance from the category it was written to represent. They are a small check that the thresholds behave as intended, not a measure of real-world accuracy.</p>
+        <p class="field-note">The fixtures are 20 feedback sentences written for this project, each with an expected label chosen when the sentence was written. They are a small check that the thresholds behave as intended, not a measure of real-world accuracy.</p>
       </section>
 
       <section class="methods-block" aria-labelledby="privacy-title">
@@ -251,7 +318,7 @@
         <ul>
           <li>Your artifact and feedback are analyzed in a background worker inside your browser.</li>
           <li>The only network requests the app makes are for its own files on this site: the page, the model and the runtime.</li>
-          <li>The app sets no cookies, keeps no history, and writes nothing to local storage. The browser's own cache holds only the model files.</li>
+          <li>The app sets no cookies, keeps no history, and writes nothing to localStorage or sessionStorage. The model and runtime files may be kept in the browser's Cache Storage so later visits can reuse them. No artifact or feedback text is stored there.</li>
           <li>Reports leave your browser only when you choose to download one.</li>
         </ul>
       </section>
@@ -260,9 +327,10 @@
         <h3 id="limits-title">Known limits</h3>
         <ul>
           <li>Sentence embeddings measure relatedness. A wrong or unfair comment can still score high, which is why every score sits next to its sentence pair.</li>
-          <li>A similarity value can move by a few hundredths when the rest of your draft changes, because the quantized model embeds sentences in padded batches. Analysing the same text again gives the same report.</li>
+          <li>A similarity value can move by a few hundredths when the rest of your draft changes, because the quantized model embeds sentences in padded batches. A comment with no clear link may be pointed at a different artifact sentence when the rest of your draft changes. Analysing the same text again gives the same report.</li>
           <li>The rules for detail, next step and tone are fixed English word lists. They will miss phrasing they do not know and can occasionally misread a quoted phrase.</li>
           <li>Very long sentences are embedded in pieces, which can blur their link.</li>
+          <li>Feedback is limited to 4,000 characters and an artifact to 12,000. Longer text is refused rather than cut, so a long draft must be shortened or excerpted before analysis.</li>
           <li>Issue coverage exists only for the practice scenario. The hidden issues and the artifact are fiction written for this project.</li>
           <li>No classroom trial has been run. Nothing here is a measured learning outcome.</li>
         </ul>

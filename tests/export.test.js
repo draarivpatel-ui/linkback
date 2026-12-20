@@ -140,6 +140,13 @@ test('Markdown export includes the uncertainty statement and the engine used', a
   assert.ok(markdown.includes('coaching signals, not grades'));
 });
 
+test('Markdown export explains the named-sentence evidence rule', async () => {
+  const report = await reportFor('Sentence 4 overstates the result.');
+  const markdown = toMarkdown(report, contextFor('Sentence 4 overstates the result.'));
+  assert.match(markdown, /When feedback names exactly one sentence, that sentence is the anchor/);
+  assert.match(markdown, /closest sentence by meaning differs, it is shown beside it/);
+});
+
 test('Markdown export includes the revision comparison when one exists', async () => {
   const before = await reportFor('Good job!');
   const after = await reportFor('Good job! The conclusion is wrong.');

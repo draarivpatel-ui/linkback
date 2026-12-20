@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-20T19:23:23.573Z",
+  "generatedAt": "2026-12-20T21:00:41.486Z",
   "browser": "Google Chrome, headless, throwaway profile",
-  "checks": 87,
-  "passed": 87,
+  "checks": 98,
+  "passed": 98,
   "failed": 0,
   "results": [
     {
@@ -78,12 +78,17 @@
     {
       "name": "the page stays responsive while the model loads and runs (inference in a worker)",
       "pass": true,
-      "detail": "longest main-thread stall 51 ms over 28 timer ticks"
+      "detail": "longest main-thread stall 42 ms over 33 timer ticks"
     },
     {
       "name": "first analysis uses the local model",
       "pass": true,
-      "detail": "minilm-wasm, 864 ms including download"
+      "detail": "minilm-wasm, 872 ms including download"
+    },
+    {
+      "name": "download progress is hidden once the model is ready",
+      "pass": true,
+      "detail": "progress row hidden after the first report"
     },
     {
       "name": "every model and runtime file was served from this site",
@@ -213,7 +218,7 @@
     {
       "name": "Markdown export contains the report sections and the uncertainty statement",
       "pass": true,
-      "detail": "4839 characters, linkback-report-bean-growth-20261220-1922.md"
+      "detail": "4979 characters, linkback-report-bean-growth-20261220-2100.md"
     },
     {
       "name": "JSON export has the report schema and every sentence",
@@ -228,7 +233,7 @@
     {
       "name": "real downloads of the Markdown and JSON reports match the exported text",
       "pass": true,
-      "detail": "linkback-report-bean-growth-20261220-1922.md, linkback-report-bean-growth-20261220-1922.json"
+      "detail": "linkback-report-bean-growth-20261220-2100.md, linkback-report-bean-growth-20261220-2100.json"
     },
     {
       "name": "no console errors, failed loads or HTTP errors (guided flow)",
@@ -258,7 +263,7 @@
     {
       "name": "phone layout stacks artifact, editor and report in that order",
       "pass": true,
-      "detail": "178 < 1130 < 2190"
+      "detail": "178 < 1130 < 2141"
     },
     {
       "name": "text and background colour pairs meet WCAG AA in normal mode",
@@ -356,6 +361,26 @@
       "detail": "history 1, engine minilm-wasm, model ready true"
     },
     {
+      "name": "after Start over during the first download, the status line says the download is still running",
+      "pass": true,
+      "detail": "status: Downloading the model and runtime from this site."
+    },
+    {
+      "name": "after Start over during the first download, a finished background load updates the model status",
+      "pass": true,
+      "detail": "status: Model ready. Analysis runs in this browser."
+    },
+    {
+      "name": "after Start over during the first download, a failed background load updates the model status and offers rule-only analysis",
+      "pass": true,
+      "detail": "status: The model could not load: Workers are disabled for this test. You can try again, or continue with rule-only analysis, which uses word overlap instead of the model."
+    },
+    {
+      "name": "the failed-load message does not double its final full stop",
+      "pass": true,
+      "detail": "The model could not load: Workers are disabled for this test. You can try again, or continue with rule-only analysis, which uses word overlap instead of the model."
+    },
+    {
       "name": "no console errors, failed loads or HTTP errors (restart during a running analysis)",
       "pass": true,
       "detail": "none reported"
@@ -403,7 +428,7 @@
     {
       "name": "the site works when hosted under a path prefix",
       "pass": true,
-      "detail": "http://127.0.0.1:50402/linkback"
+      "detail": "http://127.0.0.1:50405/linkback"
     },
     {
       "name": "under the prefix, model files load from the prefixed path",
@@ -419,6 +444,36 @@
       "name": "methods screen states model, licenses, limits and privacy boundary",
       "pass": true,
       "detail": ""
+    },
+    {
+      "name": "methods diagram text stays inside its boxes with no overlap at 1440px",
+      "pass": true,
+      "detail": "spills [], overlaps []"
+    },
+    {
+      "name": "methods screen has no horizontal overflow at 1440px",
+      "pass": true,
+      "detail": "scrollWidth 1440, viewport 1440"
+    },
+    {
+      "name": "methods diagram text stays inside its boxes with no overlap at 1024px",
+      "pass": true,
+      "detail": "spills [], overlaps []"
+    },
+    {
+      "name": "methods screen has no horizontal overflow at 1024px",
+      "pass": true,
+      "detail": "scrollWidth 1024, viewport 1024"
+    },
+    {
+      "name": "methods diagram text stays inside its boxes with no overlap at 390px",
+      "pass": true,
+      "detail": "spills [], overlaps []"
+    },
+    {
+      "name": "methods screen has no horizontal overflow at 390px",
+      "pass": true,
+      "detail": "scrollWidth 390, viewport 390"
     },
     {
       "name": "rule-based signals agree with every expected fixture label",
@@ -442,14 +497,14 @@
     }
   ],
   "measurements": {
-    "shellReadyMs": 36,
-    "firstAnalysisMs": 864,
-    "maxMainThreadLatenessMs": 51,
-    "timerTicksDuringAnalysis": 28,
-    "repeatAnalysisMs": 457,
+    "shellReadyMs": 58,
+    "firstAnalysisMs": 872,
+    "maxMainThreadLatenessMs": 42,
+    "timerTicksDuringAnalysis": 33,
+    "repeatAnalysisMs": 458,
     "requestCount": 23,
     "vendorBytesServed": 8,
-    "warmAnalysisMs": 2717,
+    "warmAnalysisMs": 2470,
     "prefixVendorRequests": 8,
     "fixtureAgreement": {
       "grounding": "17/20",
@@ -461,7 +516,9 @@
       "sentences": 20,
       "largestSimilarityShift": 0.0189,
       "sentencesShiftedAtLeastTwoThousandths": 16,
-      "labelsChanged": 0
+      "labelsChanged": 0,
+      "anchorsChanged": 5,
+      "anchorsChangedInNoClearLink": 5
     }
   }
 }

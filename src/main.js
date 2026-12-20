@@ -88,6 +88,12 @@ function setModelState(kind, text) {
   node.classList.toggle('is-error', kind === 'error');
   node.dataset.state = kind;
   node.textContent = text;
+  if (kind === 'ready' || kind === 'rules' || kind === 'error') elements.progressRow().hidden = true;
+}
+
+function modelLoadErrorMessage(message) {
+  const detail = String(message ?? 'unknown error').trim().replace(/[.!?]+$/, '') || 'unknown error';
+  return `The model could not load: ${detail}. You can try again, or continue with rule-only analysis, which uses word overlap instead of the model.`;
 }
 
 const MODEL_IDLE = 'Model not loaded yet. The first analysis downloads about 50 MB from this site, then your browser caches the files.';
@@ -131,8 +137,10 @@ function syncModelState() {
   } else if (status.ready) {
     setModelState('ready', MODEL_READY);
   } else if (status.loadError) {
-    setModelState('error', `The model could not load: ${status.loadError}. You can try again, or continue with rule-only analysis, which uses word overlap instead of the model.`);
+    setModelState('error', modelLoadErrorMessage(status.loadError));
     elements.fallbackRow().hidden = false;
+  } else if (status.loading) {
+    setModelState('loading', 'Downloading the model and runtime from this site.');
   } else {
     setModelState('idle', MODEL_IDLE);
   }
@@ -244,7 +252,10 @@ async function analyze() {
   try {
     const embed = state.forceRules ? null : (texts) => currentBridge().embed(texts);
     const report = await runAnalysis({ artifact: state.artifact, feedback, scenario: state.mode === 'guided' ? state.scenario : null, embed });
-    if (runId !== state.runId) return;
+    if (runId !== state.runId) {
+      if (!state.busy) syncModelState();
+      return;
+    }
     state.history.push({ report, feedbackText: feedback.text });
     state.questionIndex = 0;
     state.selectedSentence = null;
@@ -252,9 +263,12 @@ async function analyze() {
     setModelState(report.engine.id === 'rules-only' ? 'rules' : 'ready', report.engine.id === 'rules-only' ? 'Rule-only analysis is on. Labels come from word overlap and are capped at partial. Try the model again whenever you like.' : 'Model ready. Analysis ran in this browser.');
     elements.fallbackRow().hidden = report.engine.id !== 'rules-only';
   } catch (error) {
-    if (runId !== state.runId || error?.code === 'cancelled') return;
+    if (runId !== state.runId || error?.code === 'cancelled') {
+      if (runId !== state.runId && !state.busy) syncModelState();
+      return;
+    }
     if (!state.forceRules) {
-      setModelState('error', `The model could not load: ${error.message}. You can try again, or continue with rule-only analysis, which uses word overlap instead of the model.`);
+      setModelState('error', modelLoadErrorMessage(error.message));
       elements.fallbackRow().hidden = false;
     } else {
       setModelState('error', `The analysis failed: ${error.message}`);

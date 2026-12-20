@@ -41,6 +41,15 @@ const getState = (page) => page.evaluate('window.LinkBack.getState()');
 const waitReport = (page, historyLength, timeout = 120000) =>
   page.waitFor(`(() => { const s = window.LinkBack.getState(); return !s.busy && s.historyLength >= ${historyLength} && Boolean(s.report); })()`, { timeout, interval: 150 });
 
+async function textEventually(page, selector, pattern, timeout = 10000) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) {
+    if (pattern.test(await page.text(selector))) return true;
+    await delay(150);
+  }
+  return false;
+}
+
 async function clearField(page, selector) {
   await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); el.focus(); return true; })()`);
 }
@@ -95,9 +104,19 @@ const MODEL_GATE = `(() => {
     for (const send of pending) send();
     return pending.length;
   };
+  gate.failNextLoad = (message) => {
+    gate.nextLoadError = String(message);
+  };
   Worker.prototype.postMessage = function (message, ...rest) {
     if (!message || !gate.types.has(message.type)) return forward.call(this, message, ...rest);
     held.push(() => {
+      if (message.type === 'load' && gate.nextLoadError) {
+        const errorMessage = gate.nextLoadError;
+        gate.nextLoadError = null;
+        gate.replies += 1;
+        this.dispatchEvent(new MessageEvent('message', { data: { id: message.id, type: 'error', message: errorMessage } }));
+        return;
+      }
       this.addEventListener('message', function onReply(event) {
         if (event.data && event.data.id === message.id) {
           gate.replies += 1;
@@ -285,6 +304,7 @@ async function main() {
     check('the page stays responsive while the model loads and runs (inference in a worker)', lateness.max < 250 && lateness.ticks > 10, `longest main-thread stall ${Math.round(lateness.max)} ms over ${lateness.ticks} timer ticks`);
     state = await getState(page);
     check('first analysis uses the local model', state.engine === 'minilm-wasm', `${state.engine}, ${INFO.firstAnalysisMs} ms including download`);
+    check('download progress is hidden once the model is ready', await page.evaluate('document.querySelector("#progress-row").hidden'), 'progress row hidden after the first report');
     const vendor = vendorPaths(server.requests);
     const modelFiles = ['config.json', 'onnx/model_quantized.onnx', 'tokenizer.json', 'tokenizer_config.json', 'special_tokens_map.json'].map((f) => `/vendor/models/all-MiniLM-L6-v2/${f}`);
     const runtimeFiles = ['/vendor/onnxruntime-web-1.31.0-dev.20260914-8d85527a0/ort-wasm-simd-threaded.asyncify.mjs', '/vendor/onnxruntime-web-1.31.0-dev.20260914-8d85527a0/ort-wasm-simd-threaded.asyncify.wasm', '/vendor/transformers-4.3.2/transformers.min.js'];
@@ -635,6 +655,57 @@ async function main() {
       afterReturn.historyLength === 1 && afterReturn.engine === 'minilm-wasm' && afterReturn.model.ready && afterReturn.model.loadError === null && afterReturnExport.feedback.text === returnedText && afterReturnExport.revision === null && (await left.evaluate('document.querySelector("#fallback-row").hidden')),
       `history ${afterReturn.historyLength}, engine ${afterReturn.engine}, model ready ${afterReturn.model.ready}`,
     );
+
+    // Start over while the first model load is held, then let that background load succeed.
+    const background = await chrome.newPage();
+    await background.setViewport(1440, 900);
+    await background.send('Page.addScriptToEvaluateOnNewDocument', { source: MODEL_GATE });
+    await background.navigate(`${server.url}/`);
+    await background.waitFor('Boolean(window.LinkBack && window.__modelGate)', { timeout: 15000 });
+    await background.evaluate('window.__modelGate.hold("load")');
+    await background.click('[data-action="start-guided"]');
+    await background.waitFor('!document.querySelector("#screen-desk").hidden', { timeout: 10000 });
+    await background.click('[data-action="load-sample"]');
+    await background.click('#analyze-button');
+    await background.waitFor('window.__modelGate.waiting() === 1', { timeout: 20000 });
+    await background.click('[data-action="restart"]');
+    const loadingAfterRestart = await background.evaluate(DESK_STATE);
+    check(
+      'after Start over during the first download, the status line says the download is still running',
+      /Downloading the model and runtime from this site\./.test(loadingAfterRestart.modelState) && loadingAfterRestart.state.model.loading && loadingAfterRestart.fallbackHidden,
+      `status: ${loadingAfterRestart.modelState}`,
+    );
+    await background.evaluate('window.__modelGate.release()');
+    const readyUpdated = await textEventually(background, '#model-state', /^Model ready\./, 12000);
+    const backgroundAfter = await background.evaluate(DESK_STATE);
+    check(
+      'after Start over during the first download, a finished background load updates the model status',
+      readyUpdated && backgroundAfter.state.model.ready && backgroundAfter.state.model.loadError === null && backgroundAfter.state.historyLength === 0 && backgroundAfter.reportHidden && !backgroundAfter.state.busy && backgroundAfter.fallbackHidden,
+      `status: ${backgroundAfter.modelState}`,
+    );
+
+    // The same interrupted first load, this time failing after the desk has been cleared.
+    const failedBackground = await chrome.newPage();
+    await failedBackground.setViewport(1440, 900);
+    await failedBackground.send('Page.addScriptToEvaluateOnNewDocument', { source: MODEL_GATE });
+    await failedBackground.navigate(`${server.url}/`);
+    await failedBackground.waitFor('Boolean(window.LinkBack && window.__modelGate)', { timeout: 15000 });
+    await failedBackground.evaluate('window.__modelGate.hold("load")');
+    await failedBackground.click('[data-action="start-guided"]');
+    await failedBackground.waitFor('!document.querySelector("#screen-desk").hidden', { timeout: 10000 });
+    await failedBackground.click('[data-action="load-sample"]');
+    await failedBackground.click('#analyze-button');
+    await failedBackground.waitFor('window.__modelGate.waiting() === 1', { timeout: 20000 });
+    await failedBackground.click('[data-action="restart"]');
+    await failedBackground.evaluate('window.__modelGate.failNextLoad("Workers are disabled for this test."); window.__modelGate.release()');
+    const failureUpdated = await textEventually(failedBackground, '#model-state', /The model could not load:/, 12000);
+    const failureAfter = await failedBackground.evaluate(DESK_STATE);
+    check(
+      'after Start over during the first download, a failed background load updates the model status and offers rule-only analysis',
+      failureUpdated && !failureAfter.fallbackHidden && failureAfter.state.model.loadError === 'Workers are disabled for this test.' && failureAfter.state.historyLength === 0 && failureAfter.reportHidden && !failureAfter.state.busy,
+      `status: ${failureAfter.modelState}`,
+    );
+    check('the failed-load message does not double its final full stop', !failureAfter.modelState.includes('..'), failureAfter.modelState);
     await consoleClean(chrome, 'restart during a running analysis');
     });
 
@@ -708,7 +779,41 @@ async function main() {
     await page.click('[data-action="methods"]');
     await page.waitFor('!document.querySelector("#screen-methods").hidden', { timeout: 5000 });
     const methodsText = await page.text('#screen-methods');
-    check('methods screen states model, licenses, limits and privacy boundary', /all-MiniLM-L6-v2/.test(methodsText) && /Apache-2.0/.test(methodsText) && /No classroom trial/.test(methodsText) && /writes nothing to local storage/.test(methodsText));
+    check('methods screen states model, licenses, limits and privacy boundary', /all-MiniLM-L6-v2/.test(methodsText) && /Apache-2.0/.test(methodsText) && /No classroom trial/.test(methodsText) && /writes nothing to localStorage or sessionStorage/.test(methodsText));
+    for (const width of [1440, 1024, 390]) {
+      await page.setViewport(width, 900);
+      await delay(250);
+      const geometry = await page.evaluate(`(() => {
+        const svg = [...document.querySelectorAll('.diagram svg')].find((node) => getComputedStyle(node).display !== 'none');
+        const padding = 2;
+        const spills = [...svg.querySelectorAll('.diagram-box')].flatMap((box, boxIndex) => {
+          const rect = box.querySelector('rect').getBBox();
+          return [...box.querySelectorAll('text')].map((text) => {
+            const b = text.getBBox();
+            return { box: boxIndex, text: text.textContent.replace(/\\s+/g, ' ').trim(), x: b.x, y: b.y, right: b.x + b.width, bottom: b.y + b.height };
+          }).filter((b) => b.x < rect.x + padding || b.right > rect.x + rect.width - padding || b.y < rect.y + padding || b.bottom > rect.y + rect.height - padding)
+            .map((b) => \`box \${b.box}: \${b.text.slice(0, 42)}\`);
+        });
+        const texts = [...svg.querySelectorAll('.diagram-box text')].map((text, index) => {
+          const b = text.getBBox();
+          return { index, label: text.textContent.replace(/\\s+/g, ' ').trim().slice(0, 34), x: b.x, y: b.y, right: b.x + b.width, bottom: b.y + b.height };
+        });
+        const overlaps = [];
+        for (let a = 0; a < texts.length; a += 1) {
+          for (let b = a + 1; b < texts.length; b += 1) {
+            const x = Math.min(texts[a].right, texts[b].right) - Math.max(texts[a].x, texts[b].x);
+            const y = Math.min(texts[a].bottom, texts[b].bottom) - Math.max(texts[a].y, texts[b].y);
+            if (x > 0.5 && y > 0.5) overlaps.push(\`\${texts[a].label} / \${texts[b].label}\`);
+          }
+        }
+        const overflow = { scroll: document.documentElement.scrollWidth, inner: window.innerWidth };
+        return { spills, overlaps, overflow };
+      })()`);
+      check(`methods diagram text stays inside its boxes with no overlap at ${width}px`, geometry.spills.length === 0 && geometry.overlaps.length === 0, `spills ${JSON.stringify(geometry.spills)}, overlaps ${JSON.stringify(geometry.overlaps)}`);
+      check(`methods screen has no horizontal overflow at ${width}px`, geometry.overflow.scroll <= geometry.overflow.inner + 1, `scrollWidth ${geometry.overflow.scroll}, viewport ${geometry.overflow.inner}`);
+    }
+    await page.setViewport(1440, 900);
+    await delay(250);
     await page.screenshot(join(SHOTS, 'methods-1440.png'), { fullPage: true });
     });
 
@@ -735,7 +840,7 @@ async function main() {
       thresholds: { grounding: { strong: GROUND.strong, partial: GROUND.partial, boostCap: GROUND.boostCap }, coverage: COVERAGE_THRESHOLDS },
       agreement,
       fixtures: rows.map((row) => ({ id: row.id, category: FIXTURE_CATEGORIES[row.category], text: row.text, expected: row.expected, actual: row.actual, similarity: row.similarity, scoreWithBoost: row.scoreWithBoost, anchorSentence: row.anchor })),
-      note: 'Twenty feedback sentences written for this project, each with an expected label fixed in advance from the category it was written to represent. A small check that the thresholds behave as intended, not a measure of real-world accuracy.',
+      note: 'Twenty feedback sentences written for this project, each with an expected label chosen when the sentence was written. A small check that the thresholds behave as intended, not a measure of real-world accuracy.',
     };
     await mkdir(join(ROOT, 'validation'), { recursive: true });
     await writeFile(join(ROOT, 'validation', 'fixture-results.json'), `${JSON.stringify(validation, null, 2)}\n`);
@@ -761,6 +866,8 @@ async function main() {
       largestSimilarityShift: aligned ? Math.max(...shifts) : null,
       sentencesShiftedAtLeastTwoThousandths: shifts.filter((shift) => shift >= 0.002).length,
       labelsChanged: aligned ? together.report.sentences.filter((sentence, index) => sentence.label !== rows[index].actual.label).length : null,
+      anchorsChanged: aligned ? together.report.sentences.filter((sentence, index) => sentence.anchor.number !== rows[index].anchor).length : null,
+      anchorsChangedInNoClearLink: aligned ? together.report.sentences.filter((sentence, index) => sentence.anchor.number !== rows[index].anchor && rows[index].actual.label === 'weak').length : null,
     };
     await consoleClean(chrome, 'fixtures as one draft');
     });

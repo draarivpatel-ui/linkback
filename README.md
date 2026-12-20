@@ -53,20 +53,20 @@ Deterministic rules sit beside the model on purpose. A quoted phrase, a shared n
 
 Similarity thresholds were set before the build at 0.60 for a strong link and 0.45 for a partial link, checked against the validation fixtures, and then frozen. They were not tuned to make the numbers look better.
 
-One rule follows from direct evidence rather than similarity. A comment that names exactly one sentence, as in "Sentence 7 claims", is anchored to that sentence, and the sentence the model finds more similar in meaning is shown beside it. The strength label still reflects the similarity, so a named sentence with little in common is reported as a weak link rather than being quietly pointed somewhere else. A sentence number that does not exist is reported.
+One rule follows from direct evidence rather than similarity. A comment that names exactly one sentence, as in "Sentence 7 claims", is anchored to that sentence. When the sentence the model finds more similar in meaning is different, it is shown beside the named sentence. The strength label still reflects the similarity, so a named sentence with little in common is reported as a weak link rather than being quietly pointed somewhere else. A sentence number that does not exist is reported.
 
 ## Privacy
 
 - Artifact and feedback text are analyzed in a background worker inside the browser. Nothing is sent to an inference server.
 - The app makes requests only for its own files on the same site. Remote model loading is disabled in the runtime, so a missing local file fails visibly instead of falling back to a model hub.
-- The app sets no cookies, keeps no history and writes nothing to local storage. The browser's own cache holds only the model files.
+- The app sets no cookies, keeps no history and writes nothing to localStorage or sessionStorage. The model and runtime files may be kept in the browser's Cache Storage so later visits can reuse them. No artifact or feedback text is stored there.
 - A report leaves the browser only when the student downloads it.
 
 ## Validation and its limits
 
 Two machine-generated records are committed with the project:
 
-- `validation/fixture-results.json` compares the system's output with 20 feedback sentences written for this project. Each fixture is analysed on its own against an expected label fixed in advance from the category it was written to represent.
+- `validation/fixture-results.json` compares the system's output with 20 feedback sentences written for this project. Each fixture is analysed on its own against an expected label chosen when the sentence was written.
 - `validation/browser-check-results.json` records the headless Chrome checks and their measurements for the committed build.
 
 On the 20 fixtures, the system agreed with the expected labels as follows:
@@ -83,20 +83,21 @@ The three evidence-link disagreements stay in the record rather than being hidde
 - Two comments written to be evidence-linked and actionable (`strong-1` and `strong-4`) are rated as partial links, at 0.47 and 0.49 against the sentences they refer to. Both name or quote the sentence they refer to, and the model still places them below the 0.60 threshold.
 - One speculative comment ("probably grew because of the sunlight", `borderline-1`) is rated as a partial link at 0.54, although its expected label is no clear link. This is the main weakness of judging evidence by sentence similarity, and the reason every score is shown next to its sentence pair.
 
-The headless Chrome run recorded for this build passed 87 of 87 checks. It covers the start screen, the guided flow with a cold model, evidence pairing and the keyboard tab order of the evidence cards, the hidden-issue reveal, the revision comparison, export, a restart while an analysis is still running, console and network cleanliness, three viewport widths, keyboard-only use, reduced motion, colour contrast, own-artifact mode, the rule-only fallback, hosting under a path prefix and the fixture comparison.
+The headless Chrome run recorded for this build passed 98 of 98 checks. It covers the start screen, the guided flow with a cold model, evidence pairing and the keyboard tab order of the evidence cards, the hidden-issue reveal, the revision comparison, export, a restart while an analysis is still running, a restart during the first model download, console and network cleanliness, three viewport widths, methods-diagram geometry, keyboard-only use, reduced motion, colour contrast, own-artifact mode, the rule-only fallback, hosting under a path prefix and the fixture comparison.
 
-Measurements from that run: the static shell was interactive 36 ms after navigation and had requested no model file; the first analysis, including the whole download from a local server, took 864 ms; a repeat analysis on the same page took 457 ms; the longest main-thread stall while the model loaded and ran was 51 ms; and all 23 requests stayed on the local origin. On a slower or busier machine the first analysis in a new tab can take a few seconds while the model session is prepared.
+The detailed measurements are in `validation/browser-check-results.json`. The static shell does not request model files, the first analysis includes the whole download and varies with machine load, inference runs in a worker, and every request in the recorded run stayed on the local origin. On a slower or busier machine the first analysis in a new tab can take a few seconds while the model session is prepared.
 
 These fixtures are a small check that the thresholds behave as intended. They are not a benchmark, they were written by the same team that built the system, and they do not measure real-world accuracy. Their expected labels are part of that content and are covered by the AI assistance disclosure at the end of this README.
 
 ## Known limitations
 
 - Sentence embeddings measure how related two sentences are. A comment can be related to an artifact sentence and still be wrong, unfair or incomplete. That is why every score is shown next to its sentence pair.
-- A similarity value can move by a few hundredths when the rest of the draft changes. The quantized runtime embeds sentences in batches that are padded to a common length, so a sentence's vector depends a little on which sentences are placed beside it. In the recorded browser run, the 20 validation fixtures analysed as one draft differed by as much as 0.019 from the same fixtures analysed one at a time, and no link label changed. Analysing the same text again gives the same report.
+- A similarity value can move by a few hundredths when the rest of the draft changes. The quantized runtime embeds sentences in batches that are padded to a common length, so a sentence's vector depends a little on which sentences are placed beside it. In the recorded browser run, the 20 validation fixtures analysed as one draft differed by as much as 0.019 from the same fixtures analysed one at a time. No link label changed, but 5 of the 20 comments were pointed at a different artifact sentence. The recorded run counts all 5 changed anchors in the no-clear-link group. A comment with no clear link may therefore be pointed at a different artifact sentence when the rest of the draft changes. Analysing the same text again gives the same report.
 - The rules for concrete detail, next step and tone use fixed English word lists. They miss phrasing they do not know and they work best on the kind of short, plainly written feedback the practice artifacts invite.
 - Issue coverage exists only for the practice artifact. LinkBack never invents an issue bank for pasted text.
 - The model reads each sentence on its own. It does not check whether the artifact is correct, and it does not detect contradictions between sentences.
 - Very long sentences are embedded in pieces, which can blur their link.
+- Feedback is limited to 4,000 characters and an artifact to 12,000. Longer text is refused rather than cut, so a long draft must be shortened or excerpted before analysis.
 - No classroom trial has been run. Nothing in this project is a measured learning outcome.
 
 ### An upstream finding

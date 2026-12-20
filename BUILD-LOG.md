@@ -89,8 +89,8 @@ agent.
 - **Start over during a running analysis.** Resetting the desk now retires any analysis that is still running. Its
   result is ignored when it arrives, so it can no longer refill the cleared desk or become the baseline for the
   next revision comparison. Any model download it is waiting on is left running for the next analysis.
-- **Fixture labels.** The fixtures are no longer described as labelled by a person. Each expected label is fixed in
-  advance from the category its sentence was written to represent, and the README points to the AI assistance
+- **Fixture labels.** The fixtures are no longer described as labelled by a person. Each expected label was
+  chosen when its sentence was written, and the README points to the AI assistance
   disclosure for authorship. The wording changed in the README, the methods screen, the source comments, the
   validation summary, the test and check names, and the note in `validation/fixture-results.json`.
 - **JSON export.** An issue that is neither covered nor revealed is exported by its position only. Its descriptive
@@ -105,4 +105,30 @@ agent.
   removed afterwards. The same checks run against the three previous source files fail 12 of the 86 that ran,
   including the stale report after a restart and the two tab stops. The records in `validation/` and the
   screenshots are from the passing run.
+- Honesty harness of the build station: 39 files audited, 0 violations.
+
+## Review polish at Sun, 20 Dec 2026 20:33:00 GMT
+
+The second independent review of commit `4c866bd` found no P1 or P2 item and left a small set of P3 polish items. This
+round closes those items. The code, tests and documentation in this round were written by an AI coding agent.
+
+- **Background model status.** Choosing Start over while the first model download is still running now leaves the
+  status line in an accurate downloading state. When that background load finishes, the cleared desk updates to model
+  ready. When it fails, the cleared desk shows the failure and offers rule-only analysis. Browser checks cover all
+  three states.
+- **Methods diagram.** The desktop architecture diagram was rebalanced with taller boxes and two-line sub-captions,
+  and phone widths use a stacked version drawn for the narrow screen. Automated geometry checks at 1440, 1024 and 390
+  px verify that every text box stays inside its shape, no two diagram texts overlap, and the page has no horizontal
+  overflow.
+- **Copy and export nits.** The failed-load message no longer doubles its final full stop, the download progress row
+  hides once the model is ready, the privacy note describes Cache Storage precisely, the methods screen and Markdown
+  export explain the named-sentence rule, the known limits cover batching drift, changed anchors, long sentences and
+  the input-size limits, the fixture-label wording is accurate, and the JSON export note includes the generic reason
+  field.
+- **Batching measurement.** The browser check now records anchor changes beside label changes when the 20 fixtures are
+  analysed as one draft. In the committed run, the largest similarity shift is 0.0189, no label changed, and 5 anchors
+  changed. The run records all 5 changed anchors in the no-clear-link group.
+- Unit tests: 106 tests, 106 passing.
+- Headless Chrome: 98 of 98 checks passing, run through the shared browser lock on a throwaway profile that was
+  removed afterwards. The records in `validation/` and the screenshots are from the passing run.
 - Honesty harness of the build station: 39 files audited, 0 violations.

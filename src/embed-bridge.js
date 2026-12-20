@@ -82,14 +82,9 @@ export function createEmbedBridge({ onProgress, onLog } = {}) {
     return result.vectors;
   }
 
-  // Called when the user leaves or restarts: settles every open request as cancelled.
-  function cancelPending(reason = 'cancelled') {
-    rejectAll(Object.assign(new Error(reason), { code: 'cancelled' }));
-  }
-
   function status() {
     return { ready, loading: !ready && Boolean(loading), loadError: loadError ? loadError.message : null };
   }
 
-  return { load, embed, cancelPending, status };
+  return { load, embed, status };
 }

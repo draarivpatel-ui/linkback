@@ -97,7 +97,7 @@ export function toMarkdown(report, context) {
   }
 
   lines.push('## Method and limits', '');
-  lines.push('The similarity value is the cosine similarity between a sentence-vector from all-MiniLM-L6-v2 and the artifact sentence-vector, plus a bounded boost of at most 0.08 for exact quotes, shared numbers and word overlap.' + (report.engine.id === 'rules-only' ? ' This report used word overlap only, because the model did not load.' : ''), '');
+  lines.push('The similarity value is the cosine similarity between a sentence-vector from all-MiniLM-L6-v2 and the artifact sentence-vector, plus a bounded boost of at most 0.08 for exact quotes, shared numbers and word overlap. When feedback names exactly one sentence, that sentence is the anchor. When the closest sentence by meaning differs, it is shown beside it.' + (report.engine.id === 'rules-only' ? ' This report used word overlap only, because the model did not load.' : ''), '');
   lines.push(tableCell(report.engine.detail), '');
   lines.push('Similarity measures how related two sentences are. It does not prove that a comment is true, fair or complete. The labels are coaching signals, not grades.', '');
   return `${lines.join('\n')}\n`;
@@ -144,7 +144,7 @@ export function toJsonReport(report, context) {
       ? {
           mode: report.coverage.mode,
           counts: report.coverage.counts,
-          note: 'An issue that is neither covered nor revealed is exported by its position and status only. Its label, closest feedback sentence and matched key terms are included once it is covered or revealed.',
+          note: 'An issue that is neither covered nor revealed is exported by its position, status and reason only. Its label, closest feedback sentence and matched key terms are included once it is covered or revealed.',
           issues: report.coverage.issues.map((issue, index) => {
             const revealedNow = revealed.includes(issue.id) || issue.status === 'covered';
             return {
