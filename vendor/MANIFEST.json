@@ -1,0 +1,117 @@
+{
+  "purpose": "Every file under vendor/ is a pinned third-party dependency served from this site. Nothing here was modified.",
+  "model": {
+    "id": "all-MiniLM-L6-v2",
+    "upstream": "Xenova/all-MiniLM-L6-v2",
+    "revision": "751bff37182d3f1213fa05d7196b954e230abad9",
+    "runtime": "Transformers.js 4.3.2 with ONNX Runtime Web 1.31.0-dev.20260914-8d85527a0",
+    "output": "384 numbers per sentence, mean pooled and length normalized"
+  },
+  "totalBytes": 51548287,
+  "files": [
+    {
+      "path": "vendor/transformers-4.3.2/transformers.min.js",
+      "bytes": 587930,
+      "sha256": "6364e174591c2a6c3b0ab6105086cd21e6b44c7a95e6d3fa148fcf4a4a264ea3",
+      "license": "Apache-2.0",
+      "source": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js",
+      "verification": "SHA-256 equal to the hash published by the jsDelivr listing of the npm package"
+    },
+    {
+      "path": "vendor/transformers-4.3.2/LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "license": "Apache-2.0",
+      "source": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/LICENSE",
+      "verification": "License text shipped inside the npm package"
+    },
+    {
+      "path": "vendor/onnxruntime-web-1.31.0-dev.20260914-8d85527a0/ort-wasm-simd-threaded.asyncify.mjs",
+      "bytes": 53057,
+      "sha256": "0966b6105cd936744498aa60df7a22cbd47af3374dbc64a9ab561c08a71e3611",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.mjs",
+      "verification": "SHA-256 equal to the hash published by the jsDelivr listing of the npm package"
+    },
+    {
+      "path": "vendor/onnxruntime-web-1.31.0-dev.20260914-8d85527a0/ort-wasm-simd-threaded.asyncify.wasm",
+      "bytes": 26861777,
+      "sha256": "49871f5a4409519797e127440868a6d1923339d9185907f301a5b2a1d90af082",
+      "license": "MIT",
+      "source": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.wasm",
+      "verification": "SHA-256 equal to the hash published by the jsDelivr listing of the npm package"
+    },
+    {
+      "path": "vendor/onnxruntime-web-1.31.0-dev.20260914-8d85527a0/LICENSE",
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/microsoft/onnxruntime/main/LICENSE",
+      "verification": "The npm package ships no license file, so the MIT text comes from the upstream repository"
+    },
+    {
+      "path": "vendor/onnxruntime-web-1.31.0-dev.20260914-8d85527a0/ThirdPartyNotices.txt",
+      "bytes": 334795,
+      "sha256": "d8696258afcf9df7827a5e01d6b6d55ee9b461b4e82020f5f48242deb9cc2270",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/microsoft/onnxruntime/main/ThirdPartyNotices.txt",
+      "verification": "The npm package ships no notices file, so the text comes from the upstream repository"
+    },
+    {
+      "path": "vendor/models/all-MiniLM-L6-v2/onnx/model_quantized.onnx",
+      "bytes": 22972370,
+      "sha256": "afdb6f1a0e45b715d0bb9b11772f032c399babd23bfc31fed1c170afc848bdb1",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/751bff37182d3f1213fa05d7196b954e230abad9/onnx/model_quantized.onnx",
+      "verification": "SHA-256 equal to the hash Hugging Face records for this file at the pinned revision"
+    },
+    {
+      "path": "vendor/models/all-MiniLM-L6-v2/tokenizer.json",
+      "bytes": 711661,
+      "sha256": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/751bff37182d3f1213fa05d7196b954e230abad9/tokenizer.json",
+      "verification": "Downloaded from the pinned revision"
+    },
+    {
+      "path": "vendor/models/all-MiniLM-L6-v2/tokenizer_config.json",
+      "bytes": 366,
+      "sha256": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/751bff37182d3f1213fa05d7196b954e230abad9/tokenizer_config.json",
+      "verification": "Downloaded from the pinned revision"
+    },
+    {
+      "path": "vendor/models/all-MiniLM-L6-v2/special_tokens_map.json",
+      "bytes": 125,
+      "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/751bff37182d3f1213fa05d7196b954e230abad9/special_tokens_map.json",
+      "verification": "Downloaded from the pinned revision"
+    },
+    {
+      "path": "vendor/models/all-MiniLM-L6-v2/config.json",
+      "bytes": 650,
+      "sha256": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/751bff37182d3f1213fa05d7196b954e230abad9/config.json",
+      "verification": "Downloaded from the pinned revision"
+    },
+    {
+      "path": "vendor/models/all-MiniLM-L6-v2/README.md",
+      "bytes": 1767,
+      "sha256": "63ea99bf681a2e9eda4f6a537d5ed8fda95d1677111656da37e9cfd080c3af02",
+      "license": "Apache-2.0",
+      "source": "https://huggingface.co/Xenova/all-MiniLM-L6-v2/resolve/751bff37182d3f1213fa05d7196b954e230abad9/README.md",
+      "verification": "Model card downloaded from the pinned revision"
+    },
+    {
+      "path": "vendor/models/all-MiniLM-L6-v2/LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "license": "Apache-2.0",
+      "source": null,
+      "verification": "Full Apache License 2.0 text. The model card declares this license in its metadata and the model repository ships no separate license file"
+    }
+  ]
+}
