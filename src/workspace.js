@@ -81,6 +81,12 @@ export function highlightSentences(container, { anchored = null, extra = [], ale
   return target;
 }
 
+// Roving tab stop: exactly one evidence card is reachable with Tab. The others are
+// still focusable by click or arrow key, so a selected card never adds a second stop.
+function setTabStop(chips, target) {
+  for (const chip of chips) chip.tabIndex = chip === target ? 0 : -1;
+}
+
 export function renderChips(container, report, onSelect) {
   container.replaceChildren();
   report.sentences.forEach((sentence) => {
@@ -114,7 +120,7 @@ export function renderChips(container, report, onSelect) {
   });
 
   const chips = [...container.querySelectorAll('.chip')];
-  if (chips.length) chips[0].tabIndex = 0;
+  setTabStop(chips, chips[0] ?? null);
   if (!container.dataset.wired) {
     container.dataset.wired = 'true';
     container.addEventListener('click', (event) => {
@@ -132,8 +138,7 @@ export function renderChips(container, report, onSelect) {
       else if (event.key === 'End') next = list.length - 1;
       if (next === null) return;
       event.preventDefault();
-      list[next].tabIndex = 0;
-      list[current].tabIndex = -1;
+      setTabStop(list, list[next]);
       list[next].focus();
     });
   }
@@ -141,11 +146,9 @@ export function renderChips(container, report, onSelect) {
 
 export function selectChip(container, number) {
   const chips = [...container.querySelectorAll('.chip')];
-  chips.forEach((chip) => {
-    const selected = Number(chip.dataset.sentence) === number;
-    chip.setAttribute('aria-pressed', selected ? 'true' : 'false');
-    if (selected) chip.tabIndex = 0;
-  });
+  const selected = chips.find((chip) => Number(chip.dataset.sentence) === number) ?? chips[0] ?? null;
+  for (const chip of chips) chip.setAttribute('aria-pressed', chip === selected ? 'true' : 'false');
+  setTabStop(chips, selected);
 }
 
 function reasonsList(title, reasons) {
@@ -321,7 +324,7 @@ export function renderValidation(container, results) {
     h('tr', {}, [h('td', { text: dimension }), h('td', { text: `${value.agree} of ${value.total}` }), h('td', { text: `${value.disagreements.length} disagreement${value.disagreements.length === 1 ? '' : 's'}` })]),
   );
   container.append(
-    h('p', { text: `${results.fixtureCount} fixtures, last run ${results.generatedAt} with ${results.engine}. Agreement between the system and the hand-assigned labels:` }),
+    h('p', { text: `${results.fixtureCount} fixtures, last run ${results.generatedAt} with ${results.engine}. Agreement between the system and the expected labels:` }),
     h('table', {}, [h('thead', {}, h('tr', {}, [h('th', { scope: 'col', text: 'Signal' }), h('th', { scope: 'col', text: 'Agreement' }), h('th', { scope: 'col', text: 'Disagreements' })])), h('tbody', {}, rows)]),
     h('p', { class: 'field-note', text: 'A disagreement is not hidden. Fixtures where a sentence looks related to the artifact without truly being grounded are expected to disagree, and that is the main known weakness of this method.' }),
   );

@@ -163,7 +163,13 @@ function updateCount() {
   elements.analyze().disabled = state.busy || value.trim().length < LIMITS.minFeedbackChars;
 }
 
+// Clears the desk. An analysis that is still running belongs to the desk being
+// cleared, so it is retired here: its result is ignored when it arrives, and it can
+// never refill this desk or become the baseline for the next comparison. A retired
+// run no longer clears the busy state, so the reset does that itself. Any model
+// download it is waiting on is left alone, so a later analysis reuses it.
 function resetDesk({ keepArtifact = true } = {}) {
+  state.runId += 1;
   state.history = [];
   state.revealed = new Set();
   state.asked = new Set();
@@ -180,6 +186,7 @@ function resetDesk({ keepArtifact = true } = {}) {
   elements.feedbackError().textContent = '';
   if (!keepArtifact) state.artifact = null;
   clearHighlights(elements.artifactSentences());
+  setBusy(false);
   updateCount();
 }
 

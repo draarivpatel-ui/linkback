@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-20T18:12:16.826Z",
+  "generatedAt": "2026-12-20T19:23:23.573Z",
   "browser": "Google Chrome, headless, throwaway profile",
-  "checks": 72,
-  "passed": 72,
+  "checks": 87,
+  "passed": 87,
   "failed": 0,
   "results": [
     {
@@ -78,7 +78,7 @@
     {
       "name": "the page stays responsive while the model loads and runs (inference in a worker)",
       "pass": true,
-      "detail": "longest main-thread stall 85 ms over 25 timer ticks"
+      "detail": "longest main-thread stall 51 ms over 28 timer ticks"
     },
     {
       "name": "first analysis uses the local model",
@@ -126,9 +126,29 @@
       "detail": "similarity 0.11"
     },
     {
+      "name": "selecting a card leaves it as the only tab stop among the evidence cards",
+      "pass": true,
+      "detail": "tab stops: cards 3"
+    },
+    {
+      "name": "Tab enters the evidence cards at the selected card",
+      "pass": true,
+      "detail": "Tab reached card 3"
+    },
+    {
+      "name": "Shift and Tab leave the evidence cards from the selected card",
+      "pass": true,
+      "detail": "focus moved to sample-button"
+    },
+    {
       "name": "arrow keys move between evidence cards",
       "pass": true,
       "detail": ""
+    },
+    {
+      "name": "arrow keys move the single tab stop to the card that has focus",
+      "pass": true,
+      "detail": "tab stops: cards 2"
     },
     {
       "name": "dimensions are reported separately, with no overall grade",
@@ -144,6 +164,11 @@
       "name": "hidden issues do not reveal their label before the student asks",
       "pass": true,
       "detail": "5 hidden, 0 labels visible"
+    },
+    {
+      "name": "JSON export withholds every issue that is not covered or revealed, naming it only by its position",
+      "pass": true,
+      "detail": "5 of 5 issues exported by position only"
     },
     {
       "name": "a hidden issue shows its question on request and keeps its label hidden",
@@ -188,7 +213,7 @@
     {
       "name": "Markdown export contains the report sections and the uncertainty statement",
       "pass": true,
-      "detail": "4839 characters, linkback-report-bean-growth-20261220-1811.md"
+      "detail": "4839 characters, linkback-report-bean-growth-20261220-1922.md"
     },
     {
       "name": "JSON export has the report schema and every sentence",
@@ -196,9 +221,14 @@
       "detail": "10 sentences, revision rows 5"
     },
     {
+      "name": "JSON export shows a covered or revealed issue and keeps every other issue to its position",
+      "pass": true,
+      "detail": "4 of 5 issues shown"
+    },
+    {
       "name": "real downloads of the Markdown and JSON reports match the exported text",
       "pass": true,
-      "detail": "linkback-report-bean-growth-20261220-1811.md, linkback-report-bean-growth-20261220-1811.json"
+      "detail": "linkback-report-bean-growth-20261220-1922.md, linkback-report-bean-growth-20261220-1922.json"
     },
     {
       "name": "no console errors, failed loads or HTTP errors (guided flow)",
@@ -291,6 +321,46 @@
       "detail": "none reported"
     },
     {
+      "name": "a second analysis is running when Start over is chosen",
+      "pass": true,
+      "detail": "busy true, history 1"
+    },
+    {
+      "name": "Start over clears the desk at once while an analysis is still running",
+      "pass": true,
+      "detail": "editor 0 characters, button \"Analyze my feedback\", history 0"
+    },
+    {
+      "name": "the analysis that was running is dropped when its result arrives, so the desk stays empty",
+      "pass": true,
+      "detail": "history 0, report hidden"
+    },
+    {
+      "name": "the next analysis after Start over is a first check, with nothing to compare against",
+      "pass": true,
+      "detail": "history 1, comparison none"
+    },
+    {
+      "name": "a comparison made after Start over starts from the new first check",
+      "pass": true,
+      "detail": "check 2, compared against [1,1,1,1,0.2]"
+    },
+    {
+      "name": "leaving during the first analysis and coming back shows an empty desk, with the model still loading",
+      "pass": true,
+      "detail": "history 0, model loading true, load error null"
+    },
+    {
+      "name": "the model download that was already running is reused, and only the new analysis reaches the desk",
+      "pass": true,
+      "detail": "history 1, engine minilm-wasm, model ready true"
+    },
+    {
+      "name": "no console errors, failed loads or HTTP errors (restart during a running analysis)",
+      "pass": true,
+      "detail": "none reported"
+    },
+    {
       "name": "an empty artifact is refused with a message",
       "pass": true,
       "detail": ""
@@ -333,7 +403,7 @@
     {
       "name": "the site works when hosted under a path prefix",
       "pass": true,
-      "detail": "http://127.0.0.1:60715/linkback"
+      "detail": "http://127.0.0.1:50402/linkback"
     },
     {
       "name": "under the prefix, model files load from the prefixed path",
@@ -351,7 +421,7 @@
       "detail": ""
     },
     {
-      "name": "rule-based signals agree with every hand-assigned fixture label",
+      "name": "rule-based signals agree with every expected fixture label",
       "pass": true,
       "detail": "grounding 17/20, specificity 20/20, nextStep 20/20, tone 20/20"
     },
@@ -364,23 +434,34 @@
       "name": "every strong fixture is tied to the artifact",
       "pass": true,
       "detail": "strong-1:0.47->2 strong-2:0.68->4 strong-3:0.70->5 strong-4:0.49->7 strong-5:0.47->2 strong-6:0.50->6"
+    },
+    {
+      "name": "no console errors, failed loads or HTTP errors (fixtures as one draft)",
+      "pass": true,
+      "detail": "none reported"
     }
   ],
   "measurements": {
-    "shellReadyMs": 31,
+    "shellReadyMs": 36,
     "firstAnalysisMs": 864,
-    "maxMainThreadLatenessMs": 85,
-    "timerTicksDuringAnalysis": 25,
-    "repeatAnalysisMs": 459,
+    "maxMainThreadLatenessMs": 51,
+    "timerTicksDuringAnalysis": 28,
+    "repeatAnalysisMs": 457,
     "requestCount": 23,
     "vendorBytesServed": 8,
-    "warmAnalysisMs": 3167,
+    "warmAnalysisMs": 2717,
     "prefixVendorRequests": 8,
     "fixtureAgreement": {
       "grounding": "17/20",
       "specificity": "20/20",
       "nextStep": "20/20",
       "tone": "20/20"
+    },
+    "fixturesAsOneDraft": {
+      "sentences": 20,
+      "largestSimilarityShift": 0.0189,
+      "sentencesShiftedAtLeastTwoThousandths": 16,
+      "labelsChanged": 0
     }
   }
 }

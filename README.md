@@ -19,7 +19,7 @@ LinkBack gives students a safe place to practice before they review real classma
 - **Artifact reader.** A fictional artifact shown as numbered sentences with a reading estimate.
 - **Feedback editor.** A plain editor with a word count and a reminder to write to the author. A judge or teacher can load a typed sample draft, which is always labeled as a sample and never presented as the student's own writing.
 - **Evidence report.** Each feedback sentence becomes a card with three signals (evidence link, concrete detail, next step) and a tone reading. Selecting a card highlights the closest artifact sentence and shows the similarity value and every adjustment applied to it.
-- **Hidden expert issues.** For practice artifacts only. An issue counts as covered when meaning and key terms both agree. Issues the reviewer missed stay hidden, with their labels withheld, until the student asks for a question or reveals the expert note.
+- **Hidden expert issues.** For practice artifacts only. An issue counts as covered when meaning and key terms both agree. Issues the reviewer missed stay hidden, with their labels withheld, until the student asks for a question or reveals the expert note. The exports keep those labels hidden as well, and the JSON export names a hidden issue only by its position.
 - **Revision loop.** LinkBack asks one question at a time and never supplies a rewritten sentence. A second analysis produces a before-and-after comparison on separate dimensions. There is no overall grade.
 - **Local export.** The report can be downloaded as Markdown or JSON.
 
@@ -66,10 +66,10 @@ One rule follows from direct evidence rather than similarity. A comment that nam
 
 Two machine-generated records are committed with the project:
 
-- `validation/fixture-results.json` compares the system's output with 20 handcrafted feedback sentences and the labels a person assigned by reading them.
+- `validation/fixture-results.json` compares the system's output with 20 feedback sentences written for this project. Each fixture is analysed on its own against an expected label fixed in advance from the category it was written to represent.
 - `validation/browser-check-results.json` records the headless Chrome checks and their measurements for the committed build.
 
-On the 20 fixtures, the system agreed with the hand labels as follows:
+On the 20 fixtures, the system agreed with the expected labels as follows:
 
 | Signal | Agreement | Disagreements |
 | --- | --- | --- |
@@ -80,18 +80,19 @@ On the 20 fixtures, the system agreed with the hand labels as follows:
 
 The three evidence-link disagreements stay in the record rather than being hidden:
 
-- Two comments a person called strong are rated as partial links, at 0.47 and 0.49 against the sentences they refer to. Both name or quote the sentence they refer to, and the model still places them below the 0.60 threshold.
-- One speculative comment ("probably grew because of the sunlight") is rated as a partial link at 0.54, where a person judged it ungrounded. This is the main weakness of judging evidence by sentence similarity, and the reason every score is shown next to its sentence pair.
+- Two comments written to be evidence-linked and actionable (`strong-1` and `strong-4`) are rated as partial links, at 0.47 and 0.49 against the sentences they refer to. Both name or quote the sentence they refer to, and the model still places them below the 0.60 threshold.
+- One speculative comment ("probably grew because of the sunlight", `borderline-1`) is rated as a partial link at 0.54, although its expected label is no clear link. This is the main weakness of judging evidence by sentence similarity, and the reason every score is shown next to its sentence pair.
 
-The headless Chrome run recorded for this build passed 72 of 72 checks. It covers the start screen, the guided flow with a cold model, evidence pairing, the hidden-issue reveal, the revision comparison, export, console and network cleanliness, three viewport widths, keyboard-only use, reduced motion, colour contrast, own-artifact mode, the rule-only fallback, hosting under a path prefix and the fixture comparison.
+The headless Chrome run recorded for this build passed 87 of 87 checks. It covers the start screen, the guided flow with a cold model, evidence pairing and the keyboard tab order of the evidence cards, the hidden-issue reveal, the revision comparison, export, a restart while an analysis is still running, console and network cleanliness, three viewport widths, keyboard-only use, reduced motion, colour contrast, own-artifact mode, the rule-only fallback, hosting under a path prefix and the fixture comparison.
 
-Measurements from that run: the static shell was interactive 31 ms after navigation and had requested no model file; the first analysis, including the whole download from a local server, took 864 ms; a repeat analysis on the same page took 459 ms; the longest main-thread stall while the model loaded and ran was 85 ms; and all 23 requests stayed on the local origin. On a slower or busier machine the first analysis in a new tab can take a few seconds while the model session is prepared.
+Measurements from that run: the static shell was interactive 36 ms after navigation and had requested no model file; the first analysis, including the whole download from a local server, took 864 ms; a repeat analysis on the same page took 457 ms; the longest main-thread stall while the model loaded and ran was 51 ms; and all 23 requests stayed on the local origin. On a slower or busier machine the first analysis in a new tab can take a few seconds while the model session is prepared.
 
-These fixtures are a small check that the thresholds behave as intended. They are not a benchmark, they were written by the same team that built the system, and they do not measure real-world accuracy.
+These fixtures are a small check that the thresholds behave as intended. They are not a benchmark, they were written by the same team that built the system, and they do not measure real-world accuracy. Their expected labels are part of that content and are covered by the AI assistance disclosure at the end of this README.
 
 ## Known limitations
 
 - Sentence embeddings measure how related two sentences are. A comment can be related to an artifact sentence and still be wrong, unfair or incomplete. That is why every score is shown next to its sentence pair.
+- A similarity value can move by a few hundredths when the rest of the draft changes. The quantized runtime embeds sentences in batches that are padded to a common length, so a sentence's vector depends a little on which sentences are placed beside it. In the recorded browser run, the 20 validation fixtures analysed as one draft differed by as much as 0.019 from the same fixtures analysed one at a time, and no link label changed. Analysing the same text again gives the same report.
 - The rules for concrete detail, next step and tone use fixed English word lists. They miss phrasing they do not know and they work best on the kind of short, plainly written feedback the practice artifacts invite.
 - Issue coverage exists only for the practice artifact. LinkBack never invents an issue bank for pasted text.
 - The model reads each sentence on its own. It does not check whether the artifact is correct, and it does not detect contradictions between sentences.

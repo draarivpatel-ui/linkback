@@ -144,14 +144,18 @@ export function toJsonReport(report, context) {
       ? {
           mode: report.coverage.mode,
           counts: report.coverage.counts,
-          issues: report.coverage.issues.map((issue) => {
+          note: 'An issue that is neither covered nor revealed is exported by its position and status only. Its label, closest feedback sentence and matched key terms are included once it is covered or revealed.',
+          issues: report.coverage.issues.map((issue, index) => {
             const revealedNow = revealed.includes(issue.id) || issue.status === 'covered';
             return {
-              id: issue.id,
+              // The position on screen ("Issue 3 of 5"), never the descriptive id, which would name a hidden issue.
+              id: `issue-${index + 1}`,
               status: issue.status,
               label: revealedNow ? issue.label : null,
               reason: issue.reason,
-              bestMatch: { sentenceNumber: issue.best.sentenceNumber || null, similarity: Number(issue.best.similarity.toFixed(4)), keyTerms: issue.best.hits },
+              bestMatch: revealedNow
+                ? { sentenceNumber: issue.best.sentenceNumber || null, similarity: Number(issue.best.similarity.toFixed(4)), keyTerms: issue.best.hits }
+                : null,
             };
           }),
         }

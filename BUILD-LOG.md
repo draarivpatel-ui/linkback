@@ -79,3 +79,30 @@ Every vendored file is listed with its byte count and SHA-256 hash in `vendor/MA
 - Honesty harness of the build station: 43 files audited, 0 violations.
 - Keyboard-only use found one real defect, focus lost after a hidden-issue action redrew the report,
   which was fixed and is now covered by a check.
+
+## Review fixes at Sun, 20 Dec 2026 19:27:44 GMT
+
+An independent review of commit `c370d02` found two P2 items and several P3 items. This round fixes both P2 items
+and the three main P3 items. The code, tests and documentation in this round were also written by an AI coding
+agent.
+
+- **Start over during a running analysis.** Resetting the desk now retires any analysis that is still running. Its
+  result is ignored when it arrives, so it can no longer refill the cleared desk or become the baseline for the
+  next revision comparison. Any model download it is waiting on is left running for the next analysis.
+- **Fixture labels.** The fixtures are no longer described as labelled by a person. Each expected label is fixed in
+  advance from the category its sentence was written to represent, and the README points to the AI assistance
+  disclosure for authorship. The wording changed in the README, the methods screen, the source comments, the
+  validation summary, the test and check names, and the note in `validation/fixture-results.json`.
+- **JSON export.** An issue that is neither covered nor revealed is exported by its position only. Its descriptive
+  id, closest feedback sentence and matched key terms are included once it is covered or revealed.
+- **Keyboard tab order.** Selecting an evidence card, by click or by arrow key, leaves exactly one card as a tab
+  stop.
+- **Known limitations.** The README and the methods screen now state that a similarity value can move by a few
+  hundredths with the sentences embedded beside it. The browser check records the size of that move: 0.0189 at
+  the most across the 20 fixtures, with no link label changed.
+- Unit tests: 105 tests, 105 passing. The four new export tests fail on the export code of the reviewed commit.
+- Headless Chrome: 87 of 87 checks passing, run through the shared browser lock on a throwaway profile that was
+  removed afterwards. The same checks run against the three previous source files fail 12 of the 86 that ran,
+  including the stale report after a restart and the two tab stops. The records in `validation/` and the
+  screenshots are from the passing run.
+- Honesty harness of the build station: 39 files audited, 0 violations.

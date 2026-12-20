@@ -103,7 +103,7 @@ test('stripQuoted removes quoted spans so quoted words do not count as the revie
   assert.equal(stripQuoted('The plant\u2019s height'), 'The plant\u2019s height');
 });
 
-test('the rule-based signals agree with every hand-assigned fixture label', () => {
+test('the rule-based signals agree with every expected fixture label', () => {
   const disagreements = [];
   for (const fixture of VALIDATION_FIXTURES) {
     const [sentence] = qualityOf(fixture.text);

@@ -68,6 +68,64 @@ function foreignRequests(activity, origin) {
   return activity.requests.filter((request) => !request.url.startsWith(origin) && !/^(?:blob:|data:|about:)/.test(request.url));
 }
 
+// The JSON export's hiding rule, checked against the report it was built from. An
+// issue the student has neither covered nor revealed is named only by its position.
+function coverageExportHolds(exported, reportCoverage, revealed) {
+  if (!exported || exported.issues.length !== reportCoverage.issues.length) return false;
+  return exported.issues.every((issue, index) => {
+    const source = reportCoverage.issues[index];
+    if (issue.id !== `issue-${index + 1}`) return false;
+    if (source.status !== 'covered' && !revealed.includes(source.id)) return issue.label === null && issue.bestMatch === null;
+    return issue.label === source.label && issue.bestMatch !== null && issue.bestMatch.sentenceNumber === source.best.sentenceNumber && Array.isArray(issue.bestMatch.keyTerms);
+  });
+}
+
+// Injected before a document loads. It holds the messages the page sends to its model
+// worker until the check releases them, and counts their replies, so a running
+// analysis can be interrupted at a known point instead of by timing.
+const MODEL_GATE = `(() => {
+  const forward = Worker.prototype.postMessage;
+  const held = [];
+  const gate = { types: new Set(), replies: 0 };
+  gate.hold = (...types) => { for (const type of types) gate.types.add(type); };
+  gate.waiting = () => held.length;
+  gate.release = () => {
+    gate.types.clear();
+    const pending = held.splice(0);
+    for (const send of pending) send();
+    return pending.length;
+  };
+  Worker.prototype.postMessage = function (message, ...rest) {
+    if (!message || !gate.types.has(message.type)) return forward.call(this, message, ...rest);
+    held.push(() => {
+      this.addEventListener('message', function onReply(event) {
+        if (event.data && event.data.id === message.id) {
+          gate.replies += 1;
+          this.removeEventListener('message', onReply);
+        }
+      });
+      forward.call(this, message, ...rest);
+    });
+    return undefined;
+  };
+  window.__modelGate = gate;
+  return true;
+})()`;
+
+// The desk as the student sees it, plus the export the page would build right now.
+const DESK_STATE = `(() => ({
+  feedback: document.querySelector('#feedback').value,
+  analyzeDisabled: document.querySelector('#analyze-button').disabled,
+  analyzeLabel: document.querySelector('#analyze-button').textContent,
+  ariaBusy: document.querySelector('#analyze-button').getAttribute('aria-busy'),
+  reportHidden: document.querySelector('#report').hidden,
+  reviseHidden: document.querySelector('#revise-panel').hidden,
+  fallbackHidden: document.querySelector('#fallback-row').hidden,
+  modelState: document.querySelector('#model-state').textContent,
+  exportJson: window.LinkBack.exportText('json'),
+  state: window.LinkBack.getState(),
+}))()`;
+
 async function consoleClean(chrome, label) {
   const { consoleErrors, exceptions, logErrors, badResponses, failed } = chrome.activity;
   const ok = consoleErrors.length + exceptions.length + logErrors.length + badResponses.length + failed.length === 0;
@@ -251,9 +309,23 @@ async function main() {
     check('selecting a card highlights the matching artifact sentence', anchored === third.anchor.index, `card 3 anchors sentence ${third.anchor.number + 0}, highlighted index ${anchored}`);
     const pairText = await page.text('#pair');
     check('the selected pair shows both sentences and the similarity value', pairText.includes(third.similarity.toFixed(2)) && pairText.includes(third.text.slice(0, 20)) && pairText.includes(third.anchor.text.slice(0, 20)), `similarity ${third.similarity.toFixed(2)}`);
+    // Roving tab stop: the selected card is the only evidence card that Tab reaches.
+    const tabStops = () => page.evaluate('[...document.querySelectorAll("#chips .chip")].filter((card) => card.tabIndex === 0).map((card) => Number(card.dataset.sentence))');
+    const stopsAfterClick = await tabStops();
+    check('selecting a card leaves it as the only tab stop among the evidence cards', stopsAfterClick.length === 1 && stopsAfterClick[0] === third.number, `tab stops: cards ${stopsAfterClick.join(', ')}`);
+    await page.focus('#analyze-button');
+    const enteredCards = await tabUntil(page, '#chips .chip', 6);
+    const enteredCard = await page.evaluate('Number(document.activeElement.dataset.sentence)');
+    check('Tab enters the evidence cards at the selected card', enteredCards && enteredCard === third.number, enteredCards ? `Tab reached card ${enteredCard}` : 'Tab never reached a card');
+    await page.focus(`#chips .chip[data-sentence="${third.number}"]`);
+    await page.press('Tab', 8);
+    const afterShiftTab = await page.evaluate('document.activeElement.classList.contains("chip") ? "card " + document.activeElement.dataset.sentence : document.activeElement.id || document.activeElement.tagName');
+    check('Shift and Tab leave the evidence cards from the selected card', !afterShiftTab.startsWith('card'), `focus moved to ${afterShiftTab}`);
     await page.focus('#chips li:nth-child(1) .chip');
     await page.press('ArrowDown');
     check('arrow keys move between evidence cards', await page.evaluate('document.activeElement === document.querySelectorAll("#chips .chip")[1]'));
+    const stopsAfterArrow = await tabStops();
+    check('arrow keys move the single tab stop to the card that has focus', stopsAfterArrow.length === 1 && stopsAfterArrow[0] === 2, `tab stops: cards ${stopsAfterArrow.join(', ')}`);
     check('dimensions are reported separately, with no overall grade', (await page.count('#dimensions .dimension')) === 5 && /of 6/.test(await page.text('#dimensions')), (await page.text('#dimensions')).slice(0, 90));
     // Scroll to the top first, so the sticky artifact panel is captured where it sits at rest.
     await page.evaluate('window.scrollTo(0, 0)');
@@ -271,6 +343,16 @@ async function main() {
     hiddenIds = state.report.coverage.issues.filter((issue) => issue.status !== 'covered').map((issue) => issue.id);
     const leaked = state.report.coverage.issues.filter((issue) => issue.status !== 'covered' && issueTextBefore.includes(issue.label));
     check('hidden issues do not reveal their label before the student asks', hiddenIds.length > 0 && leaked.length === 0, `${hiddenIds.length} hidden, ${leaked.length} labels visible`);
+    // The export follows the same rule before anything is revealed.
+    const exportBeforeReveal = JSON.parse((await page.evaluate('window.LinkBack.exportText("json")')).text);
+    const exportTextBeforeReveal = JSON.stringify(exportBeforeReveal.coverage);
+    const descriptiveIds = SCENARIO.issues.map((issue) => issue.id);
+    const hiddenLabels = SCENARIO.issues.filter((_, index) => state.report.coverage.issues[index].status !== 'covered').map((issue) => issue.label);
+    check(
+      'JSON export withholds every issue that is not covered or revealed, naming it only by its position',
+      coverageExportHolds(exportBeforeReveal.coverage, state.report.coverage, state.revealed) && descriptiveIds.concat(hiddenLabels).every((text) => !exportTextBeforeReveal.includes(text)),
+      `${exportBeforeReveal.coverage.issues.filter((issue) => issue.label === null).length} of ${issueCount} issues exported by position only`,
+    );
     const firstHiddenSelector = hiddenIds.length ? `#issues .issue[data-issue="${hiddenIds[0]}"] [data-action="issue-question"]` : null;
     if (firstHiddenSelector) {
       await page.click(firstHiddenSelector);
@@ -317,6 +399,11 @@ async function main() {
     json = JSON.parse(jsonText.text);
     check('Markdown export contains the report sections and the uncertainty statement', /# LinkBack evidence report/.test(markdown.text) && /## Your feedback/.test(markdown.text) && /## Sentence by sentence/.test(markdown.text) && /coaching signals, not grades/.test(markdown.text), `${markdown.text.length} characters, ${markdown.name}`);
     check('JSON export has the report schema and every sentence', json.schema === 'linkback-report/1' && json.sentences.length === state.report.sentences.length && json.revision !== null, `${json.sentences.length} sentences, revision rows ${json.revision ? json.revision.rows.length : 0}`);
+    check(
+      'JSON export shows a covered or revealed issue and keeps every other issue to its position',
+      coverageExportHolds(json.coverage, state.report.coverage, state.revealed) && json.coverage.issues.some((issue) => issue.label !== null),
+      `${json.coverage.issues.filter((issue) => issue.label !== null).length} of ${json.coverage.issues.length} issues shown`,
+    );
     await page.click('[data-action="export-markdown"]');
     await page.click('[data-action="export-json"]');
     let files = [];
@@ -453,8 +540,107 @@ async function main() {
     });
 
 
-    await runSection('11. Own artifact mode', async () => {
-    // 11. Own artifact mode
+    await runSection('11. Restart during a running analysis', async () => {
+    // 11. A report is on screen, a second analysis is running, and the student chooses Start over.
+    const stale = await chrome.newPage();
+    await stale.setViewport(1440, 900);
+    await stale.send('Page.addScriptToEvaluateOnNewDocument', { source: MODEL_GATE });
+    await stale.navigate(`${server.url}/`);
+    await stale.waitFor('Boolean(window.LinkBack && window.__modelGate)', { timeout: 15000 });
+    await stale.click('[data-action="start-guided"]');
+    await stale.waitFor('!document.querySelector("#screen-desk").hidden', { timeout: 10000 });
+    await stale.click('[data-action="load-sample"]');
+    await stale.click('#analyze-button');
+    await waitReport(stale, 1, 120000);
+    await stale.evaluate('window.__modelGate.hold("embed")');
+    await appendFeedback(stale, ' The conclusion is wrong.');
+    await stale.click('#analyze-button');
+    await stale.waitFor('window.__modelGate.waiting() === 1', { timeout: 20000 });
+    const running = await getState(stale);
+    check('a second analysis is running when Start over is chosen', running.busy && running.historyLength === 1, `busy ${running.busy}, history ${running.historyLength}`);
+
+    await stale.click('[data-action="restart"]');
+    const cleared = await stale.evaluate(DESK_STATE);
+    check(
+      'Start over clears the desk at once while an analysis is still running',
+      cleared.feedback === '' && cleared.analyzeDisabled && cleared.analyzeLabel === 'Analyze my feedback' && cleared.ariaBusy === 'false' && cleared.reportHidden && cleared.reviseHidden && !cleared.state.busy && cleared.state.historyLength === 0 && cleared.state.report === null && cleared.state.revealed.length === 0 && cleared.exportJson === null,
+      `editor ${cleared.feedback.length} characters, button "${cleared.analyzeLabel}", history ${cleared.state.historyLength}`,
+    );
+
+    await stale.evaluate('window.__modelGate.release()');
+    await stale.waitFor('window.__modelGate.replies >= 1', { timeout: 60000 });
+    await delay(300);
+    const afterReply = await stale.evaluate(DESK_STATE);
+    check(
+      'the analysis that was running is dropped when its result arrives, so the desk stays empty',
+      afterReply.state.historyLength === 0 && afterReply.state.report === null && afterReply.reportHidden && !afterReply.state.busy && afterReply.exportJson === null && afterReply.state.model.ready,
+      `history ${afterReply.state.historyLength}, report ${afterReply.reportHidden ? 'hidden' : 'shown'}`,
+    );
+
+    const secondText = 'Sentence 5 gives only the tallest plant, so report the average height for each tray.';
+    await stale.type('#feedback', secondText);
+    await stale.click('#analyze-button');
+    await waitReport(stale, 1, 60000);
+    const second = await getState(stale);
+    const secondExport = JSON.parse((await stale.evaluate('window.LinkBack.exportText("json")')).text);
+    check(
+      'the next analysis after Start over is a first check, with nothing to compare against',
+      second.historyLength === 1 && (await stale.evaluate('document.querySelector("#delta").hidden')) && secondExport.revision === null && secondExport.feedback.text === secondText && secondExport.sentences.length === 1,
+      `history ${second.historyLength}, comparison ${secondExport.revision === null ? 'none' : `check ${secondExport.revision.checkNumber}`}`,
+    );
+
+    await appendFeedback(stale, ' The conclusion overstates what one windowsill can show.');
+    await stale.click('#analyze-button');
+    await waitReport(stale, 2, 60000);
+    const thirdExport = JSON.parse((await stale.evaluate('window.LinkBack.exportText("json")')).text);
+    const beforeValues = second.report.dimensions.map((dimension) => (dimension.value === null ? null : Number(dimension.value.toFixed(4))));
+    check(
+      'a comparison made after Start over starts from the new first check',
+      (await stale.evaluate('document.querySelector("#delta").hidden')) === false && /Check 2 compared with check 1/.test(await stale.text('#delta')) && thirdExport.revision !== null && thirdExport.revision.checkNumber === 2 && JSON.stringify(thirdExport.revision.rows.map((row) => (row.before ? row.before.value : null))) === JSON.stringify(beforeValues),
+      thirdExport.revision ? `check ${thirdExport.revision.checkNumber}, compared against ${JSON.stringify(beforeValues)}` : 'no comparison',
+    );
+
+    // Leaving the desk while the first analysis is still loading the model, then coming back.
+    const left = await chrome.newPage();
+    await left.setViewport(1440, 900);
+    await left.send('Page.addScriptToEvaluateOnNewDocument', { source: MODEL_GATE });
+    await left.navigate(`${server.url}/`);
+    await left.waitFor('Boolean(window.LinkBack && window.__modelGate)', { timeout: 15000 });
+    await left.evaluate('window.__modelGate.hold("load")');
+    await left.click('[data-action="start-guided"]');
+    await left.waitFor('!document.querySelector("#screen-desk").hidden', { timeout: 10000 });
+    await left.click('[data-action="load-sample"]');
+    await left.click('#analyze-button');
+    await left.waitFor('window.__modelGate.waiting() === 1', { timeout: 20000 });
+    await left.click('.brand[data-action="home"]');
+    await left.waitFor('!document.querySelector("#screen-start").hidden', { timeout: 5000 });
+    await left.click('[data-action="start-guided"]');
+    await left.waitFor('!document.querySelector("#screen-desk").hidden', { timeout: 10000 });
+    const returned = await left.evaluate(DESK_STATE);
+    check(
+      'leaving during the first analysis and coming back shows an empty desk, with the model still loading',
+      returned.feedback === '' && returned.reportHidden && returned.state.historyLength === 0 && !returned.state.busy && returned.state.model.loading && returned.state.model.loadError === null && returned.fallbackHidden,
+      `history ${returned.state.historyLength}, model loading ${returned.state.model.loading}, load error ${returned.state.model.loadError}`,
+    );
+    const returnedText = 'Good job! The conclusion is wrong, and sentence 4 claims more than one windowsill can show.';
+    await left.type('#feedback', returnedText);
+    await left.waitFor('!document.querySelector("#analyze-button").disabled', { timeout: 5000 });
+    await left.click('#analyze-button');
+    await left.evaluate('window.__modelGate.release()');
+    await waitReport(left, 1, 120000);
+    const afterReturn = await getState(left);
+    const afterReturnExport = JSON.parse((await left.evaluate('window.LinkBack.exportText("json")')).text);
+    check(
+      'the model download that was already running is reused, and only the new analysis reaches the desk',
+      afterReturn.historyLength === 1 && afterReturn.engine === 'minilm-wasm' && afterReturn.model.ready && afterReturn.model.loadError === null && afterReturnExport.feedback.text === returnedText && afterReturnExport.revision === null && (await left.evaluate('document.querySelector("#fallback-row").hidden')),
+      `history ${afterReturn.historyLength}, engine ${afterReturn.engine}, model ready ${afterReturn.model.ready}`,
+    );
+    await consoleClean(chrome, 'restart during a running analysis');
+    });
+
+
+    await runSection('12. Own artifact mode', async () => {
+    // 12. Own artifact mode
     const own = await chrome.newPage();
     await own.setViewport(1440, 900);
     await own.navigate(`${server.url}/`);
@@ -481,8 +667,8 @@ async function main() {
     });
 
 
-    await runSection('12. Rule-only fallback', async () => {
-    // 12. Rule-only fallback when the worker cannot start
+    await runSection('13. Rule-only fallback', async () => {
+    // 13. Rule-only fallback when the worker cannot start
     const fallback = await chrome.newPage();
     await fallback.setViewport(1440, 900);
     await fallback.send('Page.addScriptToEvaluateOnNewDocument', { source: "window.Worker = class { constructor() { throw new Error('Workers are disabled for this test'); } };" });
@@ -502,8 +688,8 @@ async function main() {
     });
 
 
-    await runSection('13. Hosting under a path prefix', async () => {
-    // 13. Hosting under a path prefix, warm browser cache
+    await runSection('14. Hosting under a path prefix', async () => {
+    // 14. Hosting under a path prefix, warm browser cache
     prefixed = await startServer({ root: ROOT, prefix: 'linkback' });
     const sub = await chrome.newPage();
     await sub.setViewport(1440, 900);
@@ -517,8 +703,8 @@ async function main() {
     });
 
 
-    await runSection('14. Methods screen', async () => {
-    // 14. Methods screen and validation summary
+    await runSection('15. Methods screen', async () => {
+    // 15. Methods screen and validation summary
     await page.click('[data-action="methods"]');
     await page.waitFor('!document.querySelector("#screen-methods").hidden', { timeout: 5000 });
     const methodsText = await page.text('#screen-methods');
@@ -527,8 +713,8 @@ async function main() {
     });
 
 
-    await runSection('15. Fixture validation with the real model', async () => {
-    // 15. Fixture validation with the real model
+    await runSection('16. Fixture validation with the real model', async () => {
+    // 16. Fixture validation with the real model
     rows = await page.evaluate('window.LinkBack.runFixtures()');
     const dimensionOf = { label: 'grounding', specificity: 'specificity', nextStep: 'nextStep', tone: 'tone' };
     agreement = {};
@@ -537,7 +723,7 @@ async function main() {
       agreement[dimensionOf[key]] = { agree: rows.length - disagreements.length, total: rows.length, disagreements };
     }
     INFO.fixtureAgreement = Object.fromEntries(Object.entries(agreement).map(([k, v]) => [k, `${v.agree}/${v.total}`]));
-    check('rule-based signals agree with every hand-assigned fixture label', ['specificity', 'nextStep', 'tone'].every((k) => agreement[k].agree === agreement[k].total), Object.entries(agreement).map(([k, v]) => `${k} ${v.agree}/${v.total}`).join(', '));
+    check('rule-based signals agree with every expected fixture label', ['specificity', 'nextStep', 'tone'].every((k) => agreement[k].agree === agreement[k].total), Object.entries(agreement).map(([k, v]) => `${k} ${v.agree}/${v.total}`).join(', '));
     check('every vague-praise and unanchored fixture is labeled as having no clear link', rows.filter((row) => ['praise', 'unanchored', 'harsh'].includes(row.category)).every((row) => row.actual.label === 'weak'), rows.filter((row) => ['praise', 'unanchored', 'harsh'].includes(row.category)).map((row) => `${row.id}:${row.similarity.toFixed(2)}`).join(' '));
     check('every strong fixture is tied to the artifact', rows.filter((row) => row.category === 'strong').every((row) => row.actual.label !== 'weak'), rows.filter((row) => row.category === 'strong').map((row) => `${row.id}:${row.similarity.toFixed(2)}->${row.anchor}`).join(' '));
     const validation = {
@@ -549,10 +735,34 @@ async function main() {
       thresholds: { grounding: { strong: GROUND.strong, partial: GROUND.partial, boostCap: GROUND.boostCap }, coverage: COVERAGE_THRESHOLDS },
       agreement,
       fixtures: rows.map((row) => ({ id: row.id, category: FIXTURE_CATEGORIES[row.category], text: row.text, expected: row.expected, actual: row.actual, similarity: row.similarity, scoreWithBoost: row.scoreWithBoost, anchorSentence: row.anchor })),
-      note: 'Twenty handcrafted feedback sentences with labels a person assigned by reading them. A small check that the thresholds behave as intended, not a measure of real-world accuracy.',
+      note: 'Twenty feedback sentences written for this project, each with an expected label fixed in advance from the category it was written to represent. A small check that the thresholds behave as intended, not a measure of real-world accuracy.',
     };
     await mkdir(join(ROOT, 'validation'), { recursive: true });
     await writeFile(join(ROOT, 'validation', 'fixture-results.json'), `${JSON.stringify(validation, null, 2)}\n`);
+
+    // The same 20 fixtures analysed as one draft, against the record above, where each
+    // is analysed on its own. The quantized runtime pads each batch of sentences, so a
+    // similarity value moves a little with the sentences placed beside it. The size of
+    // that move is recorded as a measurement of a known limit. It is not a pass or fail.
+    const draft = await chrome.newPage();
+    await draft.setViewport(1440, 900);
+    await draft.navigate(`${server.url}/`);
+    await draft.waitFor('Boolean(window.LinkBack)', { timeout: 15000 });
+    await draft.click('[data-action="start-guided"]');
+    await draft.waitFor('!document.querySelector("#screen-desk").hidden', { timeout: 10000 });
+    await draft.type('#feedback', VALIDATION_FIXTURES.map((fixture) => fixture.text).join(' '));
+    await draft.click('#analyze-button');
+    await waitReport(draft, 1, 120000);
+    const together = await getState(draft);
+    const aligned = together.report.sentences.length === rows.length;
+    const shifts = aligned ? together.report.sentences.map((sentence, index) => Number(Math.abs(sentence.similarity - rows[index].similarity).toFixed(4))) : [];
+    INFO.fixturesAsOneDraft = {
+      sentences: together.report.sentences.length,
+      largestSimilarityShift: aligned ? Math.max(...shifts) : null,
+      sentencesShiftedAtLeastTwoThousandths: shifts.filter((shift) => shift >= 0.002).length,
+      labelsChanged: aligned ? together.report.sentences.filter((sentence, index) => sentence.label !== rows[index].actual.label).length : null,
+    };
+    await consoleClean(chrome, 'fixtures as one draft');
     });
 
 

@@ -4,7 +4,7 @@ import { compareReports, runAnalysis } from '../src/coordinate-report.js';
 import { prepareText } from '../src/text-prepare.js';
 import { SCENARIOS } from '../src/practice-scenarios.js';
 import { downloadName, fenceFor, fencedBlock, tableCell, toMarkdown, toJsonReport } from '../src/report-export.js';
-import { fakeEmbed } from './helpers.mjs';
+import { fakeEmbed, oneHot } from './helpers.mjs';
 
 const scenario = SCENARIOS[0];
 const artifact = prepareText(scenario.artifact, 'artifact');
@@ -54,6 +54,82 @@ test('Markdown export keeps unrevealed issues hidden and shows revealed ones', a
   const shown = toMarkdown(report, contextFor('Good job!', { revealed: [issue.id] }));
   assert.ok(shown.includes(issue.label));
   assert.equal(shown.includes(scenario.issues[0].label), false);
+});
+
+// An issue the student has neither covered nor revealed must not be identifiable
+// from the export: no descriptive id, no label, no closest sentence, no key term.
+function assertPositionOnly(exported, index, source) {
+  assert.equal(exported.id, `issue-${index + 1}`, `issue ${index + 1} is named by its position`);
+  assert.equal(exported.status, source.status);
+  assert.equal(exported.reason, source.reason);
+  assert.equal(exported.label, null);
+  assert.equal(exported.bestMatch, null);
+}
+
+test('JSON export names an unrevealed issue only by its position', async () => {
+  // This comment uses a key term of the third issue, so the issue bank does match it.
+  const feedbackText = 'The average is missing entirely from this write-up and you should fix it.';
+  const report = await reportFor(feedbackText);
+  assert.deepEqual(report.coverage.issues[2].best.hits, ['average']);
+  assert.notEqual(report.coverage.issues[2].status, 'covered');
+  const json = toJsonReport(report, contextFor(feedbackText));
+  json.coverage.issues.forEach((exported, index) => assertPositionOnly(exported, index, report.coverage.issues[index]));
+  const text = JSON.stringify(json.coverage);
+  for (const issue of scenario.issues) {
+    assert.equal(text.includes(issue.id), false, `${issue.id} is a descriptive id`);
+    assert.equal(text.includes(issue.label), false, `${issue.label} is a label`);
+  }
+  for (const term of scenario.issues.flatMap((issue) => issue.terms)) {
+    assert.equal(text.includes(`"${term}"`), false, `${term} is a key term`);
+  }
+});
+
+test('JSON export gives a revealed issue its label, closest sentence and key terms', async () => {
+  const feedbackText = 'The average is missing entirely from this write-up and you should fix it.';
+  const report = await reportFor(feedbackText);
+  const source = report.coverage.issues[2];
+  const json = toJsonReport(report, contextFor(feedbackText, { revealed: [source.id] }));
+  assert.deepEqual(json.coverage.issues[2], {
+    id: 'issue-3',
+    status: source.status,
+    label: 'Unclear measurement',
+    reason: source.reason,
+    bestMatch: { sentenceNumber: 1, similarity: Number(source.best.similarity.toFixed(4)), keyTerms: ['average'] },
+  });
+  json.coverage.issues.forEach((exported, index) => {
+    if (index !== 2) assertPositionOnly(exported, index, report.coverage.issues[index]);
+  });
+});
+
+test('JSON export gives a covered issue its label, closest sentence and key terms', async () => {
+  const feedbackText = 'Sentence 2 says fertilizer was added to every tray, so add one tray without it to use as a control group.';
+  // The feedback vector equals the first issue's vector, so that issue is covered.
+  const embed = () => Promise.resolve([...artifact.sentences.map(() => oneHot(0)), oneHot(0), ...scenario.issues.map((_, i) => oneHot(i))]);
+  const report = await runAnalysis({ artifact, feedback: prepareText(feedbackText, 'feedback'), scenario, embed });
+  assert.equal(report.coverage.issues[0].status, 'covered');
+  const json = toJsonReport(report, contextFor(feedbackText));
+  const covered = report.coverage.issues[0];
+  assert.deepEqual(json.coverage.issues[0], {
+    id: 'issue-1',
+    status: 'covered',
+    label: 'No control group',
+    reason: covered.reason,
+    bestMatch: { sentenceNumber: 1, similarity: 1, keyTerms: ['control', 'control group'] },
+  });
+  json.coverage.issues.forEach((exported, index) => {
+    if (index !== 0) assertPositionOnly(exported, index, report.coverage.issues[index]);
+  });
+});
+
+test('a possible match stays as hidden as a missed one until it is revealed', async () => {
+  // The first issue is a possible match with two key terms, so the match itself is not a reveal.
+  const feedbackText = 'Sentence 2 says fertilizer was added to every tray, so add one tray without it to use as a control group.';
+  const report = await reportFor(feedbackText);
+  assert.equal(report.coverage.issues[0].status, 'possible');
+  assert.deepEqual(report.coverage.issues[0].best.hits, ['control', 'control group']);
+  const json = toJsonReport(report, contextFor(feedbackText));
+  json.coverage.issues.forEach((exported, index) => assertPositionOnly(exported, index, report.coverage.issues[index]));
+  assert.equal(JSON.stringify(json.coverage).includes('"control group"'), false);
 });
 
 test('Markdown export includes the uncertainty statement and the engine used', async () => {

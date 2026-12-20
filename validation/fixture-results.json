@@ -1,6 +1,6 @@
 {
   "schema": "linkback-validation/1",
-  "generatedAt": "2026-12-20T18:12:16.824Z",
+  "generatedAt": "2026-12-20T19:23:20.219Z",
   "engine": "all-MiniLM-L6-v2 (quantized) running in this browser",
   "engineId": "minilm-wasm",
   "fixtureCount": 20,
@@ -467,5 +467,5 @@
       "anchorSentence": 8
     }
   ],
-  "note": "Twenty handcrafted feedback sentences with labels a person assigned by reading them. A small check that the thresholds behave as intended, not a measure of real-world accuracy."
+  "note": "Twenty feedback sentences written for this project, each with an expected label fixed in advance from the category it was written to represent. A small check that the thresholds behave as intended, not a measure of real-world accuracy."
 }

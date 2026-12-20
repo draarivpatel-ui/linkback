@@ -243,7 +243,7 @@
         <div id="validation-summary" class="validation" aria-live="polite">
           <p>The summary of the last recorded validation run appears here.</p>
         </div>
-        <p class="field-note">The fixtures are 20 handcrafted feedback sentences with labels a person assigned by reading them. They are a small check that the thresholds behave as intended, not a measure of real-world accuracy.</p>
+        <p class="field-note">The fixtures are 20 feedback sentences written for this project, each with an expected label fixed in advance from the category it was written to represent. They are a small check that the thresholds behave as intended, not a measure of real-world accuracy.</p>
       </section>
 
       <section class="methods-block" aria-labelledby="privacy-title">
@@ -260,6 +260,7 @@
         <h3 id="limits-title">Known limits</h3>
         <ul>
           <li>Sentence embeddings measure relatedness. A wrong or unfair comment can still score high, which is why every score sits next to its sentence pair.</li>
+          <li>A similarity value can move by a few hundredths when the rest of your draft changes, because the quantized model embeds sentences in padded batches. Analysing the same text again gives the same report.</li>
           <li>The rules for detail, next step and tone are fixed English word lists. They will miss phrasing they do not know and can occasionally misread a quoted phrase.</li>
           <li>Very long sentences are embedded in pieces, which can blur their link.</li>
           <li>Issue coverage exists only for the practice scenario. The hidden issues and the artifact are fiction written for this project.</li>
