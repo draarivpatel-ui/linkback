@@ -1,0 +1,386 @@
+{
+  "generatedAt": "2026-12-20T18:12:16.826Z",
+  "browser": "Google Chrome, headless, throwaway profile",
+  "checks": 72,
+  "passed": 72,
+  "failed": 0,
+  "results": [
+    {
+      "name": "start screen title is the product name",
+      "pass": true,
+      "detail": "LinkBack"
+    },
+    {
+      "name": "title stands alone, with no eyebrow above it and no tagline below it",
+      "pass": true,
+      "detail": "{\"before\":null,\"after\":\"start-actions\",\"textTransform\":\"none\"}"
+    },
+    {
+      "name": "one primary and one secondary action on the start screen",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "privacy note states that analysis runs in the browser",
+      "pass": true,
+      "detail": "Analysis runs in your browser. Your artifact and feedback are never sent to an i"
+    },
+    {
+      "name": "practice artifact is listed after the primary action, not as a grid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "static shell renders before any model file is requested",
+      "pass": true,
+      "detail": "vendor requests so far: 0"
+    },
+    {
+      "name": "artifact reader shows every sentence with a number",
+      "pass": true,
+      "detail": "8 sentences"
+    },
+    {
+      "name": "reading measure is shown with the artifact",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "model stays unloaded until analysis is requested",
+      "pass": true,
+      "detail": "0 vendor requests"
+    },
+    {
+      "name": "analysis is disabled before enough feedback is written",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "analysis stays disabled for very short feedback",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "the sample draft is visibly labeled as a sample",
+      "pass": true,
+      "detail": "Sample draft, not your writing.\n              Clea"
+    },
+    {
+      "name": "analysis is enabled once the feedback is long enough",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "model download progress is visible while the first analysis runs",
+      "pass": true,
+      "detail": "46% (21.9 of 47.5 MB) Downloading the model and runtime from this site."
+    },
+    {
+      "name": "the page stays responsive while the model loads and runs (inference in a worker)",
+      "pass": true,
+      "detail": "longest main-thread stall 85 ms over 25 timer ticks"
+    },
+    {
+      "name": "first analysis uses the local model",
+      "pass": true,
+      "detail": "minilm-wasm, 864 ms including download"
+    },
+    {
+      "name": "every model and runtime file was served from this site",
+      "pass": true,
+      "detail": "8 vendor files"
+    },
+    {
+      "name": "worker session was attached and observed",
+      "pass": true,
+      "detail": "2 sessions"
+    },
+    {
+      "name": "one evidence card per feedback sentence",
+      "pass": true,
+      "detail": "6 cards for 6 sentences"
+    },
+    {
+      "name": "each card carries the three signals plus tone",
+      "pass": true,
+      "detail": "4,4,4,4,4,4"
+    },
+    {
+      "name": "every score is shown next to its sentence pair",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "an uncertainty note is always visible in the report",
+      "pass": true,
+      "detail": "A high similarity score means two sentences are about related things. "
+    },
+    {
+      "name": "selecting a card highlights the matching artifact sentence",
+      "pass": true,
+      "detail": "card 3 anchors sentence 3, highlighted index 2"
+    },
+    {
+      "name": "the selected pair shows both sentences and the similarity value",
+      "pass": true,
+      "detail": "similarity 0.11"
+    },
+    {
+      "name": "arrow keys move between evidence cards",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "dimensions are reported separately, with no overall grade",
+      "pass": true,
+      "detail": "Tied to a sentence0 of 6 sentencesFeedback sentences that point at a specific artifact sen"
+    },
+    {
+      "name": "hidden issue grid lists every expert issue",
+      "pass": true,
+      "detail": "5 issues"
+    },
+    {
+      "name": "hidden issues do not reveal their label before the student asks",
+      "pass": true,
+      "detail": "5 hidden, 0 labels visible"
+    },
+    {
+      "name": "a hidden issue shows its question on request and keeps its label hidden",
+      "pass": true,
+      "detail": "Was any tray grown without fertilizer? If not, what can this"
+    },
+    {
+      "name": "the expert note appears only after a deliberate reveal action",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "attention list is present and does not name hidden issues",
+      "pass": true,
+      "detail": "Sentence 1. This is kind, but it does not tell the author what to keep doing."
+    },
+    {
+      "name": "revision asks one targeted question at a time",
+      "pass": true,
+      "detail": "Question 1 of 10: Was any tray grown without fertilizer? If not, what can this"
+    },
+    {
+      "name": "a second analysis after revision produces a comparison",
+      "pass": true,
+      "detail": "history 2"
+    },
+    {
+      "name": "the comparison lists each dimension on its own",
+      "pass": true,
+      "detail": "5 rows"
+    },
+    {
+      "name": "the comparison reports what improved and what is still open",
+      "pass": true,
+      "detail": "Revision comparisonCheck 2 compared with check 1. Each dimension moves on its own. There is no overa"
+    },
+    {
+      "name": "repeating an analysis on unchanged text gives an identical report",
+      "pass": true,
+      "detail": "history 3"
+    },
+    {
+      "name": "Markdown export contains the report sections and the uncertainty statement",
+      "pass": true,
+      "detail": "4839 characters, linkback-report-bean-growth-20261220-1811.md"
+    },
+    {
+      "name": "JSON export has the report schema and every sentence",
+      "pass": true,
+      "detail": "10 sentences, revision rows 5"
+    },
+    {
+      "name": "real downloads of the Markdown and JSON reports match the exported text",
+      "pass": true,
+      "detail": "linkback-report-bean-growth-20261220-1811.md, linkback-report-bean-growth-20261220-1811.json"
+    },
+    {
+      "name": "no console errors, failed loads or HTTP errors (guided flow)",
+      "pass": true,
+      "detail": "none reported"
+    },
+    {
+      "name": "no request left the local origin",
+      "pass": true,
+      "detail": "23 requests, all local"
+    },
+    {
+      "name": "the app only reads files, it never posts text anywhere",
+      "pass": true,
+      "detail": "GET"
+    },
+    {
+      "name": "no horizontal overflow at 820px",
+      "pass": true,
+      "detail": "scrollWidth 820, viewport 820"
+    },
+    {
+      "name": "no horizontal overflow at 390px",
+      "pass": true,
+      "detail": "scrollWidth 390, viewport 390"
+    },
+    {
+      "name": "phone layout stacks artifact, editor and report in that order",
+      "pass": true,
+      "detail": "178 < 1130 < 2190"
+    },
+    {
+      "name": "text and background colour pairs meet WCAG AA in normal mode",
+      "pass": true,
+      "detail": "ink on paper 15.26, muted text on panel 7.13, evidence on its tint 5.85, attention on its tint 4.94, alert on its tint 5.62, covered on its tint 4.84, primary button text 15.26"
+    },
+    {
+      "name": "text contrast stays readable in high-contrast mode",
+      "pass": true,
+      "detail": "ink on paper 15.3, muted text on panel 11.4, evidence on its tint 9.1, attention on its tint 7.1, alert on its tint 7.1, covered on its tint 8.3, primary button text 15.3"
+    },
+    {
+      "name": "reduced-motion setting disables transitions and animations",
+      "pass": true,
+      "detail": "{\"transition\":\"0s\",\"animation\":\"none\"}"
+    },
+    {
+      "name": "keyboard only: the guided practice can be started",
+      "pass": true,
+      "detail": "Tab to the primary action, then Enter"
+    },
+    {
+      "name": "keyboard only: the sample loads and analysis runs",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard only: an evidence card can be selected",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard only: a hidden issue question can be requested",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "keyboard only: focus stays on the issue card after the report is redrawn",
+      "pass": true,
+      "detail": "focus is not lost to the top of the page"
+    },
+    {
+      "name": "keyboard only: Enter activates the export control",
+      "pass": true,
+      "detail": "focus ended on: BUTTON export-json Download JSON; handler ran 1 time(s), user activation [true]"
+    },
+    {
+      "name": "keyboard-only export writes a file in headless Chrome",
+      "pass": true,
+      "detail": "2 completed downloads before, 3 after; the file on disk now holds the keyboard page report with 6 sentences"
+    },
+    {
+      "name": "keyboard focus is visibly outlined",
+      "pass": true,
+      "detail": "{\"style\":\"solid\",\"width\":\"3px\"}"
+    },
+    {
+      "name": "no console errors, failed loads or HTTP errors (keyboard journey)",
+      "pass": true,
+      "detail": "none reported"
+    },
+    {
+      "name": "an empty artifact is refused with a message",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "an artifact over the limit is refused without being cut",
+      "pass": true,
+      "detail": "The artifact is 12,001 characters, which is longer than the 12,000 character limit. Shorte"
+    },
+    {
+      "name": "own-artifact desk hides the sample shortcut",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "own artifact reports evidence and quality only, with no invented issue bank",
+      "pass": true,
+      "detail": "engine minilm-wasm"
+    },
+    {
+      "name": "a fabricated artifact cannot produce a coverage grid",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "a failed model load is reported honestly with two ways forward",
+      "pass": true,
+      "detail": "The model could not load: Workers are disabled for this test. You can try again, or contin"
+    },
+    {
+      "name": "rule-only analysis is labeled and never claims a strong link",
+      "pass": true,
+      "detail": "weak,weak,weak,weak,weak,weak"
+    },
+    {
+      "name": "no console errors, failed loads or HTTP errors (own artifact and fallback)",
+      "pass": true,
+      "detail": "none reported"
+    },
+    {
+      "name": "the site works when hosted under a path prefix",
+      "pass": true,
+      "detail": "http://127.0.0.1:60715/linkback"
+    },
+    {
+      "name": "under the prefix, model files load from the prefixed path",
+      "pass": true,
+      "detail": "8 vendor requests under /linkback"
+    },
+    {
+      "name": "no console errors, failed loads or HTTP errors (path prefix)",
+      "pass": true,
+      "detail": "none reported"
+    },
+    {
+      "name": "methods screen states model, licenses, limits and privacy boundary",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "rule-based signals agree with every hand-assigned fixture label",
+      "pass": true,
+      "detail": "grounding 17/20, specificity 20/20, nextStep 20/20, tone 20/20"
+    },
+    {
+      "name": "every vague-praise and unanchored fixture is labeled as having no clear link",
+      "pass": true,
+      "detail": "praise-1:0.10 praise-2:0.32 praise-3:0.04 praise-4:0.08 unanchored-1:0.14 unanchored-2:0.10 unanchored-3:0.09 unanchored-4:0.04 harsh-1:0.12 harsh-2:0.27"
+    },
+    {
+      "name": "every strong fixture is tied to the artifact",
+      "pass": true,
+      "detail": "strong-1:0.47->2 strong-2:0.68->4 strong-3:0.70->5 strong-4:0.49->7 strong-5:0.47->2 strong-6:0.50->6"
+    }
+  ],
+  "measurements": {
+    "shellReadyMs": 31,
+    "firstAnalysisMs": 864,
+    "maxMainThreadLatenessMs": 85,
+    "timerTicksDuringAnalysis": 25,
+    "repeatAnalysisMs": 459,
+    "requestCount": 23,
+    "vendorBytesServed": 8,
+    "warmAnalysisMs": 3167,
+    "prefixVendorRequests": 8,
+    "fixtureAgreement": {
+      "grounding": "17/20",
+      "specificity": "20/20",
+      "nextStep": "20/20",
+      "tone": "20/20"
+    }
+  }
+}

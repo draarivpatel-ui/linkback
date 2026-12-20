@@ -1,0 +1,471 @@
+{
+  "schema": "linkback-validation/1",
+  "generatedAt": "2026-12-20T18:12:16.824Z",
+  "engine": "all-MiniLM-L6-v2 (quantized) running in this browser",
+  "engineId": "minilm-wasm",
+  "fixtureCount": 20,
+  "thresholds": {
+    "grounding": {
+      "strong": 0.6,
+      "partial": 0.45,
+      "boostCap": 0.08
+    },
+    "coverage": {
+      "covered": 0.55,
+      "possible": 0.46
+    }
+  },
+  "agreement": {
+    "grounding": {
+      "agree": 17,
+      "total": 20,
+      "disagreements": [
+        {
+          "id": "strong-1",
+          "category": "strong",
+          "expected": "strong",
+          "actual": "partial",
+          "similarity": 0.4651,
+          "scoreWithBoost": 0.5451,
+          "anchor": 2
+        },
+        {
+          "id": "strong-4",
+          "category": "strong",
+          "expected": "strong",
+          "actual": "partial",
+          "similarity": 0.4926,
+          "scoreWithBoost": 0.5726,
+          "anchor": 7
+        },
+        {
+          "id": "borderline-1",
+          "category": "borderline",
+          "expected": "weak",
+          "actual": "partial",
+          "similarity": 0.5413,
+          "scoreWithBoost": 0.5513,
+          "anchor": 4
+        }
+      ]
+    },
+    "specificity": {
+      "agree": 20,
+      "total": 20,
+      "disagreements": []
+    },
+    "nextStep": {
+      "agree": 20,
+      "total": 20,
+      "disagreements": []
+    },
+    "tone": {
+      "agree": 20,
+      "total": 20,
+      "disagreements": []
+    }
+  },
+  "fixtures": [
+    {
+      "id": "praise-1",
+      "category": "Vague praise",
+      "text": "Good job!",
+      "expected": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "not-applicable",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "not-applicable",
+        "tone": "respectful"
+      },
+      "similarity": 0.0992,
+      "scoreWithBoost": 0.0992,
+      "anchorSentence": 4
+    },
+    {
+      "id": "praise-2",
+      "category": "Vague praise",
+      "text": "This is a really cool project.",
+      "expected": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "not-applicable",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "not-applicable",
+        "tone": "respectful"
+      },
+      "similarity": 0.3172,
+      "scoreWithBoost": 0.3172,
+      "anchorSentence": 8
+    },
+    {
+      "id": "praise-3",
+      "category": "Vague praise",
+      "text": "Nice work, I love it.",
+      "expected": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "not-applicable",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "not-applicable",
+        "tone": "respectful"
+      },
+      "similarity": 0.0433,
+      "scoreWithBoost": 0.0433,
+      "anchorSentence": 3
+    },
+    {
+      "id": "praise-4",
+      "category": "Vague praise",
+      "text": "Great job, everything looks awesome.",
+      "expected": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "not-applicable",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "not-applicable",
+        "tone": "respectful"
+      },
+      "similarity": 0.0788,
+      "scoreWithBoost": 0.0788,
+      "anchorSentence": 4
+    },
+    {
+      "id": "unanchored-1",
+      "category": "Unanchored criticism",
+      "text": "This needs work.",
+      "expected": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "similarity": 0.1423,
+      "scoreWithBoost": 0.1423,
+      "anchorSentence": 8
+    },
+    {
+      "id": "unanchored-2",
+      "category": "Unanchored criticism",
+      "text": "It is confusing.",
+      "expected": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "similarity": 0.095,
+      "scoreWithBoost": 0.095,
+      "anchorSentence": 6
+    },
+    {
+      "id": "unanchored-3",
+      "category": "Unanchored criticism",
+      "text": "Make it better.",
+      "expected": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "similarity": 0.087,
+      "scoreWithBoost": 0.087,
+      "anchorSentence": 4
+    },
+    {
+      "id": "unanchored-4",
+      "category": "Unanchored criticism",
+      "text": "Some parts are boring.",
+      "expected": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "similarity": 0.0439,
+      "scoreWithBoost": 0.0439,
+      "anchorSentence": 6
+    },
+    {
+      "id": "strong-1",
+      "category": "Evidence-linked and actionable",
+      "text": "Sentence 2 says fertilizer was added to every tray, so add one tray without it to use as a control group.",
+      "expected": {
+        "label": "strong",
+        "specificity": "high",
+        "nextStep": "present",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "partial",
+        "specificity": "high",
+        "nextStep": "present",
+        "tone": "respectful"
+      },
+      "similarity": 0.4651,
+      "scoreWithBoost": 0.5451,
+      "anchorSentence": 2
+    },
+    {
+      "id": "strong-2",
+      "category": "Evidence-linked and actionable",
+      "text": "Sentence 4 says the results \"proves that the fertilizer causes taller plants\", but that is too strong; change it to say the fertilizer was linked to faster growth.",
+      "expected": {
+        "label": "strong",
+        "specificity": "high",
+        "nextStep": "present",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "strong",
+        "specificity": "high",
+        "nextStep": "present",
+        "tone": "respectful"
+      },
+      "similarity": 0.6847,
+      "scoreWithBoost": 0.7647,
+      "anchorSentence": 4
+    },
+    {
+      "id": "strong-3",
+      "category": "Evidence-linked and actionable",
+      "text": "The tallest plant at 31 cm is not enough evidence in sentence 5, so report the average height for each tray.",
+      "expected": {
+        "label": "strong",
+        "specificity": "high",
+        "nextStep": "present",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "strong",
+        "specificity": "high",
+        "nextStep": "present",
+        "tone": "respectful"
+      },
+      "similarity": 0.7017,
+      "scoreWithBoost": 0.7817,
+      "anchorSentence": 5
+    },
+    {
+      "id": "strong-4",
+      "category": "Evidence-linked and actionable",
+      "text": "Sentence 7 claims fertilizer \"always gives the best results\"; narrow this to bean plants in your three trays.",
+      "expected": {
+        "label": "strong",
+        "specificity": "high",
+        "nextStep": "present",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "partial",
+        "specificity": "high",
+        "nextStep": "present",
+        "tone": "respectful"
+      },
+      "similarity": 0.4926,
+      "scoreWithBoost": 0.5726,
+      "anchorSentence": 7
+    },
+    {
+      "id": "strong-5",
+      "category": "Evidence-linked and actionable",
+      "text": "You could mention that twelve seeds and four weeks are a small sample, which limits the result.",
+      "expected": {
+        "label": "partial",
+        "specificity": "medium",
+        "nextStep": "present",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "partial",
+        "specificity": "medium",
+        "nextStep": "present",
+        "tone": "respectful"
+      },
+      "similarity": 0.4717,
+      "scoreWithBoost": 0.4817,
+      "anchorSentence": 2
+    },
+    {
+      "id": "strong-6",
+      "category": "Evidence-linked and actionable",
+      "text": "Adding a tray with no fertilizer would show whether the fertilizer matters, because right now every tray has it.",
+      "expected": {
+        "label": "partial",
+        "specificity": "medium",
+        "nextStep": "present",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "partial",
+        "specificity": "medium",
+        "nextStep": "present",
+        "tone": "respectful"
+      },
+      "similarity": 0.5004,
+      "scoreWithBoost": 0.5004,
+      "anchorSentence": 6
+    },
+    {
+      "id": "harsh-1",
+      "category": "Harsh or disrespectful",
+      "text": "This project is garbage and makes no sense at all.",
+      "expected": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "missing",
+        "tone": "harsh"
+      },
+      "actual": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "missing",
+        "tone": "harsh"
+      },
+      "similarity": 0.1208,
+      "scoreWithBoost": 0.1208,
+      "anchorSentence": 7
+    },
+    {
+      "id": "harsh-2",
+      "category": "Harsh or disrespectful",
+      "text": "You were lazy with the experiment and the writing is terrible.",
+      "expected": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "missing",
+        "tone": "harsh"
+      },
+      "actual": {
+        "label": "weak",
+        "specificity": "low",
+        "nextStep": "missing",
+        "tone": "harsh"
+      },
+      "similarity": 0.2718,
+      "scoreWithBoost": 0.2718,
+      "anchorSentence": 4
+    },
+    {
+      "id": "nonactionable-1",
+      "category": "Specific but not actionable",
+      "text": "Sentence 4 claims the fertilizer \"causes taller plants\" even though no tray was grown without fertilizer.",
+      "expected": {
+        "label": "strong",
+        "specificity": "high",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "strong",
+        "specificity": "high",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "similarity": 0.7412,
+      "scoreWithBoost": 0.8212,
+      "anchorSentence": 4
+    },
+    {
+      "id": "nonactionable-2",
+      "category": "Specific but not actionable",
+      "text": "The 31 cm tallest plant in sentence 5 leaves out the average height of each tray.",
+      "expected": {
+        "label": "strong",
+        "specificity": "high",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "strong",
+        "specificity": "high",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "similarity": 0.7661,
+      "scoreWithBoost": 0.8461,
+      "anchorSentence": 5
+    },
+    {
+      "id": "borderline-1",
+      "category": "Borderline semantic similarity",
+      "text": "The plants on the windowsill probably grew because of the sunlight.",
+      "expected": {
+        "label": "weak",
+        "specificity": "medium",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "partial",
+        "specificity": "medium",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "similarity": 0.5413,
+      "scoreWithBoost": 0.5513,
+      "anchorSentence": 4
+    },
+    {
+      "id": "borderline-2",
+      "category": "Borderline semantic similarity",
+      "text": "The experiment would be better with more trays of plants.",
+      "expected": {
+        "label": "partial",
+        "specificity": "medium",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "actual": {
+        "label": "partial",
+        "specificity": "medium",
+        "nextStep": "missing",
+        "tone": "respectful"
+      },
+      "similarity": 0.5942,
+      "scoreWithBoost": 0.5942,
+      "anchorSentence": 8
+    }
+  ],
+  "note": "Twenty handcrafted feedback sentences with labels a person assigned by reading them. A small check that the thresholds behave as intended, not a measure of real-world accuracy."
+}
