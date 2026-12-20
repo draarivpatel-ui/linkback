@@ -1,0 +1,95 @@
+// Embedding bridge for LinkBack.
+// The only main-thread code that talks to the model worker. Requests carry an id,
+// so a reply that arrives after the user has moved on is recognised as stale and
+// dropped instead of overwriting a newer report.
+
+export function createEmbedBridge({ onProgress, onLog } = {}) {
+  let worker = null;
+  let nextId = 1;
+  const pending = new Map();
+  let loading = null;
+  let loadError = null;
+  let ready = false;
+
+  function ensureWorker() {
+    if (worker) return worker;
+    worker = new Worker(new URL('./model-worker.js', import.meta.url), { type: 'module' });
+    worker.onmessage = (event) => {
+      const data = event.data ?? {};
+      if (data.type === 'progress') {
+        onProgress?.(data);
+        return;
+      }
+      if (data.type === 'log') {
+        onLog?.(data.message);
+        return;
+      }
+      const entry = pending.get(data.id);
+      if (!entry) return; // stale reply, the request was already settled
+      pending.delete(data.id);
+      if (data.type === 'error') entry.reject(new Error(data.message ?? 'The model worker reported an error.'));
+      else entry.resolve(data);
+    };
+    worker.onerror = (event) => {
+      const message = event.message ? `The model worker failed to start: ${event.message}` : 'The model worker failed to start.';
+      rejectAll(new Error(message));
+      loading = null;
+      ready = false;
+    };
+    return worker;
+  }
+
+  function rejectAll(error) {
+    for (const [, entry] of pending) entry.reject(error);
+    pending.clear();
+  }
+
+  function request(type, payload = {}) {
+    const id = nextId;
+    nextId += 1;
+    const target = ensureWorker();
+    return new Promise((resolve, reject) => {
+      pending.set(id, { resolve, reject });
+      target.postMessage({ id, type, ...payload });
+    });
+  }
+
+  // One shared load. Cancelling an analysis never cancels the download, so a later
+  // attempt reuses it instead of starting over.
+  function load() {
+    if (ready) return Promise.resolve({ ready: true });
+    if (loading) return loading;
+    loadError = null;
+    loading = request('load')
+      .then((result) => {
+        ready = true;
+        return result;
+      })
+      .catch((error) => {
+        loadError = error;
+        loading = null;
+        throw error;
+      });
+    return loading;
+  }
+
+  async function embed(texts) {
+    await load();
+    const result = await request('embed', { texts });
+    if (!Array.isArray(result.vectors) || result.vectors.length !== texts.length) {
+      throw new Error('The model returned an unexpected number of sentence vectors.');
+    }
+    return result.vectors;
+  }
+
+  // Called when the user leaves or restarts: settles every open request as cancelled.
+  function cancelPending(reason = 'cancelled') {
+    rejectAll(Object.assign(new Error(reason), { code: 'cancelled' }));
+  }
+
+  function status() {
+    return { ready, loading: !ready && Boolean(loading), loadError: loadError ? loadError.message : null };
+  }
+
+  return { load, embed, cancelPending, status };
+}

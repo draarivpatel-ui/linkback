@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="LinkBack">
+  <title>LinkBack</title>
+  <rect width="64" height="64" rx="14" fill="#1d1a16"/>
+  <path d="M18 22h16" stroke="#f5f0e6" stroke-width="5" stroke-linecap="round"/>
+  <path d="M18 32h28" stroke="#f5f0e6" stroke-width="5" stroke-linecap="round"/>
+  <path d="M18 42h16" stroke="#f5f0e6" stroke-width="5" stroke-linecap="round"/>
+  <path d="M46 44c6 0 8-3 8-7V27" fill="none" stroke="#8f97e6" stroke-width="5" stroke-linecap="round"/>
+  <path d="M41 32l5-5 5 5" fill="none" stroke="#8f97e6" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

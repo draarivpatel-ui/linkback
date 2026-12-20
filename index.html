@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkBack</title>
+  <meta name="description" content="LinkBack is a practice studio for peer feedback. Write feedback on a fictional artifact, then see which of your sentences are tied to exact evidence, which are vague, and which expert issues you missed.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./linkback.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <button type="button" class="brand" data-action="home">LinkBack</button>
+    <nav class="topnav" aria-label="Sections">
+      <button type="button" class="btn btn-quiet" data-action="methods">Methods and limits</button>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="screen screen-start" id="screen-start" data-screen="start" aria-labelledby="start-title">
+      <h1 id="start-title" class="product-title">LinkBack</h1>
+      <div class="start-actions">
+        <button type="button" class="btn btn-primary" data-action="start-guided">Start the guided rep</button>
+        <button type="button" class="btn" data-action="start-own">Paste your own artifact</button>
+      </div>
+      <p class="privacy-note" id="privacy-note">Analysis runs in your browser. Your artifact and feedback are never sent to an inference server, stored in an account, or saved on disk by this app.</p>
+      <section class="practice" aria-labelledby="practice-title">
+        <h2 id="practice-title">Practice artifacts</h2>
+        <ul class="practice-list">
+          <li>
+            <button type="button" class="practice-item" data-scenario="bean-growth">
+              <span class="practice-name">Fertilizer and Bean Growth</span>
+              <span class="practice-meta">A science project abstract with 8 sentences and 5 hidden expert issues</span>
+            </button>
+          </li>
+        </ul>
+      </section>
+    </section>
+
+    <section class="screen screen-own" id="screen-own" data-screen="own" hidden aria-labelledby="own-title">
+      <h2 id="own-title">Paste an artifact to review</h2>
+      <form id="own-form" novalidate>
+        <div class="field">
+          <label for="own-artifact">Artifact text</label>
+          <p class="field-note" id="own-note">Up to 12,000 characters. Paste a piece of writing you want to practice reviewing, such as an essay paragraph, a lab summary, or a project description.</p>
+          <textarea id="own-artifact" name="artifact" rows="12" aria-describedby="own-note own-error"></textarea>
+        </div>
+        <p class="field-error" id="own-error" role="alert" hidden></p>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Open the desk</button>
+          <button type="button" class="btn" data-action="home">Back to the start</button>
+        </div>
+      </form>
+      <p class="privacy-note">There is no hidden issue bank for your own artifact, so LinkBack reports evidence links and comment quality only.</p>
+    </section>
+
+    <section class="screen screen-desk" id="screen-desk" data-screen="desk" hidden aria-labelledby="desk-title">
+      <div class="desk-bar">
+        <h2 id="desk-title">Practice artifact</h2>
+        <div class="desk-tools">
+          <button type="button" class="btn btn-quiet" data-action="home">Choose another artifact</button>
+        </div>
+      </div>
+      <div class="desk-grid">
+        <article class="panel panel-artifact" aria-labelledby="artifact-title">
+          <div class="panel-head">
+            <h3 id="artifact-title">Artifact</h3>
+            <p class="measure" id="reading-measure"></p>
+          </div>
+          <p class="persona" id="artifact-persona"></p>
+          <ol class="sentences" id="artifact-sentences" aria-label="Numbered artifact sentences"></ol>
+        </article>
+
+        <div class="desk-main">
+          <article class="panel panel-editor" aria-labelledby="editor-title">
+            <div class="panel-head">
+              <h3 id="editor-title">Your feedback</h3>
+              <p class="measure" id="word-count">0 words</p>
+            </div>
+            <p class="reminder" id="editor-reminder">Write as if you are speaking to the author.</p>
+            <textarea id="feedback" rows="9" aria-describedby="word-count editor-reminder feedback-error"></textarea>
+            <div class="sample-banner" id="sample-banner" hidden>
+              <span>Sample draft, not your writing.</span>
+              <button type="button" class="btn btn-quiet btn-small" data-action="clear-sample">Clear it</button>
+            </div>
+          </article>
+
+          <section class="panel panel-run" aria-labelledby="run-title">
+            <h3 id="run-title">Check your feedback</h3>
+            <div class="model-state" id="model-state" role="status" aria-live="polite"></div>
+            <div class="progress-row" id="progress-row" hidden>
+              <progress id="model-progress" max="100" value="0" aria-labelledby="model-state"></progress>
+              <span class="progress-label" id="progress-label"></span>
+            </div>
+            <div class="run-actions">
+              <button type="button" class="btn btn-primary" id="analyze-button" data-action="analyze" aria-describedby="analyze-hint" disabled>Analyze my feedback</button>
+              <button type="button" class="btn" id="sample-button" data-action="load-sample">Load the sample feedback</button>
+            </div>
+            <p class="field-note" id="analyze-hint">Analysis starts once your feedback has at least 40 characters.</p>
+            <p class="field-error" id="feedback-error" role="alert" hidden></p>
+            <div class="fallback-row" id="fallback-row" hidden>
+              <button type="button" class="btn" data-action="retry-model">Try the model again</button>
+              <button type="button" class="btn" data-action="use-rules">Continue with rule-only analysis</button>
+            </div>
+          </section>
+
+          <section class="panel panel-revise" id="revise-panel" hidden aria-labelledby="revise-title">
+            <h3 id="revise-title">Revise your feedback</h3>
+            <p class="question-count" id="question-count"></p>
+            <p class="question" id="question-text" tabindex="-1" aria-live="polite"></p>
+            <div class="run-actions">
+              <button type="button" class="btn btn-primary" data-action="edit-feedback">Edit my feedback</button>
+              <button type="button" class="btn" data-action="next-question">Next question</button>
+            </div>
+            <p class="field-note">LinkBack asks questions only. It never writes the feedback for you.</p>
+          </section>
+
+          <section class="panel panel-report" id="report" hidden aria-labelledby="report-title">
+            <h3 id="report-title">Evidence report</h3>
+            <p class="uncertainty" id="uncertainty-note"></p>
+            <div id="report-body"></div>
+            <div class="report-actions">
+              <button type="button" class="btn btn-primary" data-action="revise">Revise my feedback</button>
+              <button type="button" class="btn" data-action="export-markdown">Download Markdown</button>
+              <button type="button" class="btn" data-action="export-json">Download JSON</button>
+              <button type="button" class="btn btn-quiet" data-action="restart">Start over</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen screen-methods" id="screen-methods" data-screen="methods" hidden aria-labelledby="methods-title">
+      <h2 id="methods-title">Methods and limits</h2>
+
+      <section class="methods-block" aria-labelledby="flow-title">
+        <h3 id="flow-title">How a check runs</h3>
+        <figure class="diagram">
+          <svg viewBox="0 0 720 560" role="img" aria-labelledby="diagram-title diagram-desc" preserveAspectRatio="xMidYMin meet">
+            <title id="diagram-title">LinkBack data flow</title>
+            <desc id="diagram-desc">Artifact text, feedback text and the hidden issue bank are split into sentences. A background worker turns each sentence into a vector with a small language model. Three analyzers use those vectors to find evidence links, comment quality and issue coverage. A coordinator merges the results into an evidence report and a revision comparison.</desc>
+            <g class="diagram-box">
+              <rect x="200" y="12" width="320" height="52" rx="8"></rect>
+              <text x="360" y="33" class="diagram-text">Artifact, your feedback, hidden issue bank</text>
+              <text x="360" y="52" class="diagram-sub">your text stays in this browser</text>
+            </g>
+            <g class="diagram-arrow"><path d="M360 64 L360 88"></path><path d="M354 82 L360 90 L366 82"></path></g>
+            <g class="diagram-box">
+              <rect x="200" y="92" width="320" height="44" rx="8"></rect>
+              <text x="360" y="120" class="diagram-text">Text preparation: sentences, exact offsets, word features</text>
+            </g>
+            <g class="diagram-arrow"><path d="M360 136 L360 160"></path><path d="M354 154 L360 162 L366 154"></path></g>
+            <g class="diagram-box diagram-model">
+              <rect x="200" y="164" width="320" height="52" rx="8"></rect>
+              <text x="360" y="185" class="diagram-text">Background worker: all-MiniLM-L6-v2 (quantized)</text>
+              <text x="360" y="204" class="diagram-sub">384 numbers per sentence, run through WebAssembly</text>
+            </g>
+            <g class="diagram-arrow"><path d="M360 216 L360 240"></path><path d="M240 240 L480 240"></path><path d="M240 240 L240 256"></path><path d="M480 240 L480 256"></path><path d="M360 240 L360 256"></path><path d="M234 250 L240 258 L246 250"></path><path d="M354 250 L360 258 L366 250"></path><path d="M474 250 L480 258 L486 250"></path></g>
+            <g class="diagram-box">
+              <rect x="24" y="260" width="216" height="52" rx="8"></rect>
+              <text x="132" y="281" class="diagram-text">Evidence links</text>
+              <text x="132" y="300" class="diagram-sub">which artifact sentence each comment points at</text>
+            </g>
+            <g class="diagram-box">
+              <rect x="252" y="260" width="216" height="52" rx="8"></rect>
+              <text x="360" y="281" class="diagram-text">Comment quality</text>
+              <text x="360" y="300" class="diagram-sub">detail, next step and tone from fixed rules</text>
+            </g>
+            <g class="diagram-box">
+              <rect x="480" y="260" width="216" height="52" rx="8"></rect>
+              <text x="588" y="281" class="diagram-text">Issue coverage</text>
+              <text x="588" y="300" class="diagram-sub">practice scenarios only, never invented</text>
+            </g>
+            <g class="diagram-arrow"><path d="M132 312 L132 336"></path><path d="M360 312 L360 336"></path><path d="M588 312 L588 336"></path><path d="M132 336 L588 336"></path><path d="M360 336 L360 352"></path><path d="M354 346 L360 354 L366 346"></path></g>
+            <g class="diagram-box">
+              <rect x="200" y="356" width="320" height="52" rx="8"></rect>
+              <text x="360" y="377" class="diagram-text">Coordinator</text>
+              <text x="360" y="396" class="diagram-sub">conflict rules, capped boosts, separate dimensions, no grade</text>
+            </g>
+            <g class="diagram-arrow"><path d="M360 408 L360 432"></path><path d="M354 426 L360 434 L366 426"></path></g>
+            <g class="diagram-box">
+              <rect x="200" y="436" width="320" height="52" rx="8"></rect>
+              <text x="360" y="457" class="diagram-text">Evidence report and revision comparison</text>
+              <text x="360" y="476" class="diagram-sub">scores and sentence pairs are shown, never hidden</text>
+            </g>
+            <text x="360" y="528" class="diagram-foot">No server. No account. No generated text. No inference API.</text>
+          </svg>
+          <figcaption>Every number in the report can be traced to a pair of sentences and a fixed rule.</figcaption>
+        </figure>
+      </section>
+
+      <section class="methods-block" aria-labelledby="model-title">
+        <h3 id="model-title">Model and licenses</h3>
+        <dl class="facts">
+          <dt>Sentence model</dt>
+          <dd>all-MiniLM-L6-v2, quantized ONNX export by Xenova, Apache-2.0. 22,972,370 bytes, served from this site.</dd>
+          <dt>Inference runtime</dt>
+          <dd>Transformers.js 4.3.2 (Apache-2.0) with ONNX Runtime Web 1.31.0-dev.20260914-8d85527a0 (MIT), served from this site.</dd>
+          <dt>First-use download</dt>
+          <dd>About 50 MB in total for the model and the runtime, from this site only. Your browser caches the files, so later visits reuse them.</dd>
+          <dt>What is not used</dt>
+          <dd>No generative language model, no remote API, no account, and no text-generation step of any kind.</dd>
+          <dt>File integrity</dt>
+          <dd>Every vendored file is listed with its byte count and SHA-256 hash in <code>vendor/MANIFEST.json</code>.</dd>
+        </dl>
+      </section>
+
+      <section class="methods-block" aria-labelledby="infer-title">
+        <h3 id="infer-title">What it can and cannot infer</h3>
+        <div class="two-lists">
+          <div>
+            <h4>It can</h4>
+            <ul>
+              <li>find the artifact sentence most related to each feedback sentence</li>
+              <li>show the similarity value and the exact pair behind every link</li>
+              <li>flag praise or criticism that names no specific detail</li>
+              <li>flag a problem stated with no suggested next step</li>
+              <li>flag insulting wording and all-or-nothing wording</li>
+              <li>compare your feedback with a hidden issue bank written for a practice scenario</li>
+            </ul>
+          </div>
+          <div>
+            <h4>It cannot</h4>
+            <ul>
+              <li>prove that a comment is true, fair or complete</li>
+              <li>judge whether the artifact itself is correct</li>
+              <li>detect a contradiction between two sentences</li>
+              <li>know the author's intent or the assignment's requirements</li>
+              <li>invent an issue bank for an artifact it has never seen</li>
+              <li>write or rewrite feedback for you</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="methods-block" aria-labelledby="validation-title">
+        <h3 id="validation-title">Validation fixtures</h3>
+        <div id="validation-summary" class="validation" aria-live="polite">
+          <p>The summary of the last recorded validation run appears here.</p>
+        </div>
+        <p class="field-note">The fixtures are 20 handcrafted feedback sentences with labels a person assigned by reading them. They are a small check that the thresholds behave as intended, not a measure of real-world accuracy.</p>
+      </section>
+
+      <section class="methods-block" aria-labelledby="privacy-title">
+        <h3 id="privacy-title">Privacy boundary</h3>
+        <ul>
+          <li>Your artifact and feedback are analyzed in a background worker inside your browser.</li>
+          <li>The only network requests the app makes are for its own files on this site: the page, the model and the runtime.</li>
+          <li>The app sets no cookies, keeps no history, and writes nothing to local storage. The browser's own cache holds only the model files.</li>
+          <li>Reports leave your browser only when you choose to download one.</li>
+        </ul>
+      </section>
+
+      <section class="methods-block" aria-labelledby="limits-title">
+        <h3 id="limits-title">Known limits</h3>
+        <ul>
+          <li>Sentence embeddings measure relatedness. A wrong or unfair comment can still score high, which is why every score sits next to its sentence pair.</li>
+          <li>The rules for detail, next step and tone are fixed English word lists. They will miss phrasing they do not know and can occasionally misread a quoted phrase.</li>
+          <li>Very long sentences are embedded in pieces, which can blur their link.</li>
+          <li>Issue coverage exists only for the practice scenario. The hidden issues and the artifact are fiction written for this project.</li>
+          <li>No classroom trial has been run. Nothing here is a measured learning outcome.</li>
+        </ul>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>LinkBack is a practice tool. Its labels are coaching signals, not grades.</p>
+  </footer>
+</body>
+</html>
