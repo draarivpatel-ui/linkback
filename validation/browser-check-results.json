@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T21:00:41.486Z",
+  "generatedAt": "2026-12-20T21:15:34.369Z",
   "browser": "Google Chrome, headless, throwaway profile",
   "checks": 98,
   "passed": 98,
@@ -78,12 +78,12 @@
     {
       "name": "the page stays responsive while the model loads and runs (inference in a worker)",
       "pass": true,
-      "detail": "longest main-thread stall 42 ms over 33 timer ticks"
+      "detail": "longest main-thread stall 56 ms over 34 timer ticks"
     },
     {
       "name": "first analysis uses the local model",
       "pass": true,
-      "detail": "minilm-wasm, 872 ms including download"
+      "detail": "minilm-wasm, 1056 ms including download"
     },
     {
       "name": "download progress is hidden once the model is ready",
@@ -218,7 +218,7 @@
     {
       "name": "Markdown export contains the report sections and the uncertainty statement",
       "pass": true,
-      "detail": "4979 characters, linkback-report-bean-growth-20261220-2100.md"
+      "detail": "4979 characters, linkback-report-bean-growth-20261220-2115.md"
     },
     {
       "name": "JSON export has the report schema and every sentence",
@@ -233,7 +233,7 @@
     {
       "name": "real downloads of the Markdown and JSON reports match the exported text",
       "pass": true,
-      "detail": "linkback-report-bean-growth-20261220-2100.md, linkback-report-bean-growth-20261220-2100.json"
+      "detail": "linkback-report-bean-growth-20261220-2115.md, linkback-report-bean-growth-20261220-2115.json"
     },
     {
       "name": "no console errors, failed loads or HTTP errors (guided flow)",
@@ -428,7 +428,7 @@
     {
       "name": "the site works when hosted under a path prefix",
       "pass": true,
-      "detail": "http://127.0.0.1:50405/linkback"
+      "detail": "http://127.0.0.1:52609/linkback"
     },
     {
       "name": "under the prefix, model files load from the prefixed path",
@@ -497,14 +497,14 @@
     }
   ],
   "measurements": {
-    "shellReadyMs": 58,
-    "firstAnalysisMs": 872,
-    "maxMainThreadLatenessMs": 42,
-    "timerTicksDuringAnalysis": 33,
-    "repeatAnalysisMs": 458,
+    "shellReadyMs": 43,
+    "firstAnalysisMs": 1056,
+    "maxMainThreadLatenessMs": 56,
+    "timerTicksDuringAnalysis": 34,
+    "repeatAnalysisMs": 457,
     "requestCount": 23,
     "vendorBytesServed": 8,
-    "warmAnalysisMs": 2470,
+    "warmAnalysisMs": 919,
     "prefixVendorRequests": 8,
     "fixtureAgreement": {
       "grounding": "17/20",

@@ -128,6 +128,9 @@ round closes those items. The code, tests and documentation in this round were w
 - **Batching measurement.** The browser check now records anchor changes beside label changes when the 20 fixtures are
   analysed as one draft. In the committed run, the largest similarity shift is 0.0189, no label changed, and 5 anchors
   changed. The run records all 5 changed anchors in the no-clear-link group.
+- **Start screenshot.** One run of the browser check photographed the start screen part-way through its 220 ms
+  entrance animation, with the text slightly faded and shifted. The check now lets that animation finish and
+  measures the screen at rest before it takes the screenshot.
 - Unit tests: 106 tests, 106 passing.
 - Headless Chrome: 98 of 98 checks passing, run through the shared browser lock on a throwaway profile that was
   removed afterwards. The records in `validation/` and the screenshots are from the passing run.

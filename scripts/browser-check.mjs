@@ -50,6 +50,15 @@ async function textEventually(page, selector, pattern, timeout = 10000) {
   return false;
 }
 
+// Each screen fades in over 220 ms. A screen is photographed only once that animation
+// has finished and the screen is measured to be at rest, so the screenshot can never be
+// a half-faded frame. A screen that does not settle makes the check fail.
+async function settleScreen(page, selector) {
+  await page.evaluate('document.fonts.ready.then(() => true)');
+  await page.evaluate('for (const animation of document.getAnimations()) animation.finish()');
+  await page.waitFor(`(() => { const style = getComputedStyle(document.querySelector(${JSON.stringify(selector)})); return style.opacity === '1' && style.transform === 'none'; })()`, { timeout: 5000, interval: 50 });
+}
+
 async function clearField(page, selector) {
   await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); el.focus(); return true; })()`);
 }
@@ -262,6 +271,7 @@ async function main() {
     check('practice artifact is listed after the primary action, not as a grid', (await page.count('.practice-list .practice-item')) === 1 && (await page.evaluate(`document.querySelector('.practice').compareDocumentPosition(document.querySelector('.start-actions')) & Node.DOCUMENT_POSITION_PRECEDING`) !== 0));
     const vendorBefore = vendorPaths(server.requests);
     check('static shell renders before any model file is requested', vendorBefore.length === 0 && chrome.activity.sessions.size === 1, `vendor requests so far: ${vendorBefore.length}`);
+    await settleScreen(page, '#screen-start');
     await page.screenshot(join(SHOTS, 'start-1440.png'));
     });
 
