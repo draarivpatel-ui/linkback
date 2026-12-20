@@ -1,0 +1,13 @@
+{
+  "name": "linkback",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LinkBack, a private browser-local practice studio for evidence-grounded peer feedback. Static site with no build step and no dependencies.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "check": "node scripts/browser-check.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "license": "MIT"
+}

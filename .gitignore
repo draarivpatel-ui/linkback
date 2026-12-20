@@ -1,0 +1,11 @@
+# Operating-system noise
+.DS_Store
+
+# Dependencies. The project has none, but a stray install should never be committed.
+node_modules/
+
+# Throwaway profile and download folder used by scripts/browser-check.mjs
+.check-tmp/
+
+# Editor and tooling scratch
+*.log
