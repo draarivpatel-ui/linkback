@@ -86,6 +86,16 @@ function capLabel(groundingEntry, engineId) {
   let label = groundingEntry.label;
   const notes = [];
 
+  // An explicit citation of a valid sentence number is direct evidence of a link.
+  // The label already reflects this; here we only add a transparency note.
+  if (groundingEntry.explicitCitation && raw < GROUND.partial) {
+    notes.push({
+      code: 'explicit-citation',
+      tone: 'info',
+      text: `You named sentence ${groundingEntry.anchor.number} directly, so this counts as tied to it. The semantic similarity on its own is ${(raw * 100).toFixed(0)} percent, shown here as a separate reading.`,
+    });
+  }
+
   // An exact quote can lift a borderline anchor to partial, but never straight to strong.
   if (label === 'strong' && raw < GROUND.partial) {
     label = 'partial';

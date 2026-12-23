@@ -74,13 +74,15 @@ test('a sentence the feedback names outranks a slightly more similar sentence', 
   assert.deepEqual([...namedSentences('Sentence 7 and sentence 12, but not sentence 99x')].slice(0, 2), [6, 11]);
 });
 
-test('a single named sentence becomes the anchor and the more similar one is kept as an alternative', () => {
+test('a single named sentence becomes the anchor and counts as grounded even with low similarity', () => {
   const { artifact, feedback } = desk('Sentence 3 is overstated.', 'Fertilizer went into three trays of bean plants. The result was surprising. Every garden should use it.');
   const artifactVectors = [oneHot(0), oneHot(1), oneHot(2)];
   const result = analyzeGrounding({ artifact, feedback, artifactVectors, feedbackVectors: [oneHot(0)] });
   assert.equal(result[0].anchor.index, 2, 'the named sentence wins even though its similarity is 0');
-  assert.equal(result[0].label, 'weak', 'the label still reflects the low similarity');
+  assert.equal(result[0].label, 'partial', 'an explicit citation counts as grounded even when semantic similarity is low');
+  assert.equal(result[0].explicitCitation, true);
   assert.equal(result[0].namedAnchor, true);
+  assert.equal(result[0].similarity, 0, 'the raw semantic similarity is still shown transparently');
   assert.equal(result[0].alternative.moreSimilarByMeaning, true);
   assert.equal(result[0].alternative.index, 0);
 });

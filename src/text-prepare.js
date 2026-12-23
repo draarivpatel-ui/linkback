@@ -6,7 +6,7 @@
 export const LIMITS = Object.freeze({
   artifactChars: 12000,
   feedbackChars: 4000,
-  minFeedbackChars: 40,
+  minFeedbackChars: 20,
 });
 
 // Characters that read as a space but are not U+0020.
@@ -318,7 +318,7 @@ const IMPERATIVE_VERBS = new Set(
     'provide share note mark highlight underline italicize capitalize punctuate document record summarize paraphrase').split(' '),
 );
 
-export const MODALS = new Set(['could', 'should', 'might', 'would', 'may', 'can', 'will']);
+export const MODALS = new Set(['could', 'should', 'might', 'would', 'may', 'can', 'will', 'must']);
 
 // Words that come right before a suggested action in a second clause, as in "so report the average".
 const SUGGESTION_LEADS = ['to', 'try', 'consider', 'and', 'then', 'so', 'or', 'but', 'please', 'by'];
@@ -374,10 +374,16 @@ const HARSH_TERMS = new Set(
 
 const HARSH_PATTERNS = [
   /\b(?:you|u)\s+(?:are|'re|r)\s+(?:so\s+)?(?:bad|terrible|lazy|stupid|dumb|awful|worthless|bad at)\b/i,
-  /\byou\s+(?:didn't|did not|don't|do not)\s+(?:even|try|bother|read|care|try to)\b/i,
+  // "You did not even..." or "you did not bother/read/care" attacks the author. A factual
+  // critique like "you did not try a tray without fertilizer" names a missing step, not a character flaw.
+  /\b(?:you|u)\s+(?:didn't|did not|don't|do not)\s+(?:even|bother|read|care)\b/i,
   /\b(?:this|it|the project|the writing|your work)\s+(?:is|'s|was)\s+(?:just\s+)?(?:garbage|trash|stupid|dumb|ridiculous|pathetic|useless|terrible|awful|horrible|nonsense|junk|the worst)\b/i,
   /\bwaste of (?:my|the)\s+time\b/i,
   /\b(?:did|do)\s+you\s+even\b/i,
+  // Dismissive phrases that attack the author's competence rather than the work.
+  /\b(?:you\s+)?(?:clearly\s+)?(?:have|has)\s+no\s+idea\b/i,
+  /\bno\s+idea\s+(?:what|how|why)\b/i,
+  /\bclueless\b/i,
 ];
 
 const STRUCTURE_PATTERNS = [
@@ -413,7 +419,9 @@ export function sentenceFeatures(sentenceText) {
     const first = wordsOf(clause)[0];
     return Boolean(first) && SUGGESTION_STEMS.has(stem(first));
   });
-  const suggestsAction = verbAfterLead || clauseLead;
+  // "You need a control group" or "you need to add one" is a directive, not just a critique.
+  const youNeedDirective = /\b(?:you|u)\s+need\s+(?:to\s+)?[a-z]/i.test(text);
+  const suggestsAction = verbAfterLead || clauseLead || youNeedDirective;
 
   const negatedPraise = /\b(?:not|isn't|is not|wasn't|was not)\s+(?:that\s+|very\s+|so\s+)?(?:good|great|nice|awesome|amazing|excellent|fantastic|wonderful|perfect|brilliant|impressive)\b/i.test(text);
   const praiseFound = negatedPraise ? [] : findPhrases(PRAISE_PHRASES);

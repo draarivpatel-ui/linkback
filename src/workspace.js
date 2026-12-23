@@ -236,7 +236,7 @@ export function renderAttention(container, attention) {
 export function renderIssues(container, coverage, view, handlers) {
   container.replaceChildren();
   container.append(
-    h('p', { class: 'field-note', text: 'These issues were written by a teacher figure for this practice artifact. A covered issue names the sentence that covers it. A hidden issue stays hidden until you ask for its question or its expert note.' }),
+    h('p', { class: 'field-note', text: 'This practice checklist was authored for this educational demo. A covered issue names the sentence that covers it. A hidden issue stays hidden until you ask for its question or its expert note.' }),
   );
   const list = h('ol', { class: 'issues' });
   coverage.issues.forEach((issue, i) => {

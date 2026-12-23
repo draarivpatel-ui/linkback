@@ -67,8 +67,9 @@ test('the coordinator never lets a boosted weak anchor be labeled strong', async
 
 test('a detailed, actionable comment with no anchor is flagged as needing evidence', async () => {
   // The feedback vector is unrelated to every artifact sentence, so no anchor is plausible.
+  // No sentence number is named, so there is no explicit citation to ground it.
   const orthogonal = () => Promise.resolve([...artifact.sentences.map((_, i) => oneHot(i, 32)), oneHot(31, 32), ...scenario.issues.map(() => oneHot(30, 32))]);
-  const report = await run('The claim in sentence 3 about 99 whales is too small to support the conclusion, so add 400 more whales.', { embed: orthogonal });
+  const report = await run('The claim about 99 whales is too small to support the conclusion, so add 400 more whales.', { embed: orthogonal });
   assert.equal(report.sentences[0].label, 'weak');
   assert.notEqual(report.sentences[0].specificity.level, 'low');
   assert.equal(report.sentences[0].nextStep.state, 'present');

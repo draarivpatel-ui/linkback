@@ -2,7 +2,7 @@
 
 LinkBack is a practice studio for one skill students are rarely taught directly, how to give useful feedback on someone else's work.
 
-A student reads a short fictional artifact, writes the feedback they would give a classmate, and runs an analysis in their own browser. LinkBack never rewrites the feedback. It shows which feedback sentences are tied to exact artifact sentences, which ones are vague, which ones give the author nothing to try, and which important issues the reviewer missed. The student then revises their own feedback and sees whether the revision became more grounded, more specific, more actionable and more respectful.
+A student reads a short fictional artifact (three are available, from science, history/civics, and software), writes the feedback they would give a classmate, and runs an analysis in their own browser. LinkBack never rewrites the feedback. It shows which feedback sentences are tied to exact artifact sentences, which ones are vague, which ones give the author nothing to try, and which important issues the reviewer missed. The student then revises their own feedback and sees whether the revision became more grounded, more specific, more actionable and more respectful.
 
 The loop is read, write, inspect evidence, revise, compare.
 
@@ -19,7 +19,7 @@ LinkBack gives students a safe place to practice before they review real classma
 - **Artifact reader.** A fictional artifact shown as numbered sentences with a reading estimate.
 - **Feedback editor.** A plain editor with a word count and a reminder to write to the author. A judge or teacher can load a typed sample draft, which is always labeled as a sample and never presented as the student's own writing.
 - **Evidence report.** Each feedback sentence becomes a card with three signals (evidence link, concrete detail, next step) and a tone reading. Selecting a card highlights the closest artifact sentence and shows the similarity value and every adjustment applied to it.
-- **Hidden expert issues.** For practice artifacts only. An issue counts as covered when meaning and key terms both agree. Issues the reviewer missed stay hidden, with their labels withheld, until the student asks for a question or reveals the expert note. The exports keep those labels hidden as well, and the JSON export names a hidden issue only by its position.
+- **Hidden expert issues.** For the three practice artifacts only (science abstract, history/civics essay, software bug report). An issue counts as covered when meaning and key terms both agree. Issues the reviewer missed stay hidden, with their labels withheld, until the student asks for a question or reveals the expert note. The exports keep those labels hidden as well, and the JSON export names a hidden issue only by its position.
 - **Revision loop.** LinkBack asks one question at a time and never supplies a rewritten sentence. A second analysis produces a before-and-after comparison on separate dimensions. There is no overall grade.
 - **Local export.** The report can be downloaded as Markdown or JSON.
 
@@ -27,8 +27,8 @@ LinkBack gives students a safe place to practice before they review real classma
 
 The site is static and needs no build step.
 
-1. Choose **Start the guided rep**.
-2. Write feedback on the artifact, or choose **Load the sample feedback** to start from a deliberately weak draft.
+1. Choose a practice artifact from the start screen. Three are available: a science project abstract, a history and civics argument essay, and a software bug report.
+2. Write feedback on the artifact (at least 20 characters), or choose **Load the sample feedback** to start from a deliberately weak draft.
 3. Choose **Analyze my feedback**. The first analysis downloads about 50 MB of model and runtime files from the same site. Later visits reuse the browser cache.
 4. Select evidence cards, reveal hidden issues, then choose **Revise my feedback** and edit your own text.
 5. Download the report if you want a copy.
@@ -49,11 +49,11 @@ The site is static and needs no build step.
 
 The model does not generate text. It produces sentence vectors that the app uses for evidence retrieval, issue matching and revision comparison. The app itself does the segmentation, feature extraction, cosine comparison, thresholding, conflict resolution and explanation.
 
-Deterministic rules sit beside the model on purpose. A quoted phrase, a shared number, strong word overlap or a sentence the feedback names by number can raise a score, but never by more than 0.08. The coordinator also refuses to call an anchor strong when the raw similarity is below 0.45, whatever the adjustment. These safeguards are what keep a weakly grounded comment from looking well grounded, and they are the reason every label can be explained.
+Deterministic rules sit beside the model on purpose. A quoted phrase, a shared number, or strong word overlap can raise a score, but never by more than 0.08. The coordinator also refuses to call an anchor strong when the raw similarity is below 0.45, whatever the adjustment. These safeguards are what keep a weakly grounded comment from looking well grounded, and they are the reason every label can be explained.
 
 Similarity thresholds were set before the build at 0.60 for a strong link and 0.45 for a partial link, checked against the validation fixtures, and then frozen. They were not tuned to make the numbers look better.
 
-One rule follows from direct evidence rather than similarity. A comment that names exactly one sentence, as in "Sentence 7 claims", is anchored to that sentence. When the sentence the model finds more similar in meaning is different, it is shown beside the named sentence. The strength label still reflects the similarity, so a named sentence with little in common is reported as a weak link rather than being quietly pointed somewhere else. A sentence number that does not exist is reported.
+One rule follows from direct evidence rather than similarity. A comment that names exactly one valid sentence, as in "Sentence 7 claims", is anchored to that sentence and counts as at least a partial link, because naming a sentence is direct evidence of a connection. The raw semantic similarity is still displayed beside the pair as a separate reading, so a named sentence with little in common shows a low similarity value next to its partial-link label. When the sentence the model finds more similar in meaning is different, it is shown beside the named sentence. A sentence number that does not exist is reported.
 
 ## Privacy
 
@@ -89,15 +89,18 @@ The detailed measurements are in `validation/browser-check-results.json`. The st
 
 These fixtures are a small check that the thresholds behave as intended. They are not a benchmark, they were written by the same team that built the system, and they do not measure real-world accuracy. Their expected labels are part of that content and are covered by the AI assistance disclosure at the end of this README.
 
+A separate held-out set of 18 adversarial comments lives in `tests/held-out.test.js`. These were written after the rule lists were frozen, to check that the rules generalize to phrasing they were not tuned on. The held-out set includes factual critiques that must not be flagged as harsh ("You did not try a tray without fertilizer."), concise directives that must be recognised as next steps ("You must add a control group."), specific praise that must not be penalised as generic ("I like how you kept all three trays on the same windowsill."), and dismissive wording that must be flagged ("You clearly have no idea how to grow bean plants."). The held-out set is reported separately from the validation fixtures so the two are never conflated. All 18 held-out checks pass, but this is a small hand-written set, not a measured accuracy figure.
+
 ## Known limitations
 
 - Sentence embeddings measure how related two sentences are. A comment can be related to an artifact sentence and still be wrong, unfair or incomplete. That is why every score is shown next to its sentence pair.
 - A similarity value can move by a few hundredths when the rest of the draft changes. The quantized runtime embeds sentences in batches that are padded to a common length, so a sentence's vector depends a little on which sentences are placed beside it. In the recorded browser run, the 20 validation fixtures analysed as one draft differed by as much as 0.019 from the same fixtures analysed one at a time. No link label changed, but 5 of the 20 comments were pointed at a different artifact sentence. The recorded run counts all 5 changed anchors in the no-clear-link group. A comment with no clear link may therefore be pointed at a different artifact sentence when the rest of the draft changes. Analysing the same text again gives the same report.
 - The rules for concrete detail, next step and tone use fixed English word lists. They miss phrasing they do not know and they work best on the kind of short, plainly written feedback the practice artifacts invite.
-- Issue coverage exists only for the practice artifact. LinkBack never invents an issue bank for pasted text.
+- Issue coverage exists only for the three practice artifacts. LinkBack never invents an issue bank for pasted text.
 - The model reads each sentence on its own. It does not check whether the artifact is correct, and it does not detect contradictions between sentences.
 - Very long sentences are embedded in pieces, which can blur their link.
-- Feedback is limited to 4,000 characters and an artifact to 12,000. Longer text is refused rather than cut, so a long draft must be shortened or excerpted before analysis.
+- Feedback is limited to 4,000 characters and an artifact to 12,000, with a minimum of 20 characters for feedback. Longer text is refused rather than cut, so a long draft must be shortened or excerpted before analysis.
+- An explicit sentence citation (as in "sentence 7") counts as at least a partial link even when the semantic similarity is low. The raw similarity is always shown beside the label so the two readings stay separate.
 - No classroom trial has been run. Nothing in this project is a measured learning outcome.
 
 ### An upstream finding

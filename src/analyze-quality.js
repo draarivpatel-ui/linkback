@@ -85,7 +85,16 @@ function scoreSpecificity(features, text, artifact) {
     reasons.push({ code: 'localized', text: 'Points at one part of the work.' });
   }
 
-  if (features.praise.length) {
+  // Praise phrases like "good job" are generic on their own. But "I like how you kept
+  // all three trays on the same windowsill" names specific evidence, so the praise
+  // penalty only applies when no other concrete signal is present.
+  const hasConcreteSignal =
+    found.length > 0 ||
+    sharedNumbers.length > 0 ||
+    features.structureRefs.length > 0 ||
+    shared.length >= 2 ||
+    LOCALIZED_REFERENCE.test(text);
+  if (features.praise.length && !hasConcreteSignal) {
     score -= 2;
     reasons.push({ code: 'generic-praise', text: `Generic praise phrase: "${features.praise[0]}".` });
   }

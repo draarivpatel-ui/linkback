@@ -164,16 +164,25 @@ export function analyzeGrounding({ artifact, feedback, artifactVectors, feedback
     const nearTie = !byMeaning && Boolean(runnerUp) && best.adjusted >= GROUND.partial && best.adjusted - runnerUp.adjusted <= GROUND.ambiguousGap;
     const showAlternative = Boolean(byMeaning) || nearTie;
 
+    // An explicit citation of a valid sentence number is direct evidence that the
+    // comment is tied to that sentence. The label reflects the citation (at least
+    // partial), while the raw similarity stays visible as a separate semantic reading.
+    const namedAnchor = Boolean(best.boost.parts.some((part) => part.kind === 'named-sentence'));
+    const explicitCitation = namedAnchor && namedValid.length === 1;
+    let label = labelFor(best.adjusted);
+    if (explicitCitation && label === 'weak') label = 'partial';
+
     return {
       index: i,
       number: i + 1,
       text: sentence.raw,
-      label: labelFor(best.adjusted),
+      label,
       similarity: best.raw,
       score: best.adjusted,
       boost: best.boost,
       ambiguous: showAlternative,
-      namedAnchor: Boolean(best.boost.parts.some((part) => part.kind === 'named-sentence')),
+      namedAnchor,
+      explicitCitation,
       namedOutOfRange,
       artifactSentences: count,
       anchor: {

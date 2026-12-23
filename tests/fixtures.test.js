@@ -3,8 +3,6 @@ import assert from 'node:assert/strict';
 import { FIXTURE_CATEGORIES, SCENARIOS, VALIDATION_FIXTURES } from '../src/practice-scenarios.js';
 import { prepareText } from '../src/text-prepare.js';
 
-const scenario = SCENARIOS[0];
-
 test('the fixture set is complete and well formed', () => {
   assert.ok(VALIDATION_FIXTURES.length >= 18);
   assert.equal(new Set(VALIDATION_FIXTURES.map((fixture) => fixture.id)).size, VALIDATION_FIXTURES.length);
@@ -39,33 +37,46 @@ test('fixtures do not repeat one another and cover distinct weaknesses', () => {
   assert.deepEqual([...steps].sort(), ['missing', 'not-applicable', 'present']);
 });
 
-test('the practice scenario is self-consistent', () => {
-  const artifact = prepareText(scenario.artifact, 'artifact');
-  assert.equal(artifact.ok, true);
-  assert.equal(artifact.sentences.length, 8);
-  assert.equal(scenario.issues.length, 5);
-  const seen = new Set();
-  for (const issue of scenario.issues) {
-    assert.ok(!seen.has(issue.id));
-    seen.add(issue.id);
-    for (const anchor of issue.anchors) assert.ok(anchor >= 1 && anchor <= artifact.sentences.length, `${issue.id} anchor ${anchor} is out of range`);
-    assert.ok(issue.terms.length >= 5, `${issue.id} needs key terms`);
-    assert.ok(issue.probe.endsWith('?'), `${issue.id} asks a question`);
-    assert.ok(issue.note.length > 40, `${issue.id} has an expert note`);
-    assert.ok(['major', 'minor'].includes(issue.severity));
+test('every practice scenario is self-consistent', () => {
+  assert.equal(SCENARIOS.length, 3, 'three selectable practice scenarios');
+  for (const scenario of SCENARIOS) {
+    const artifact = prepareText(scenario.artifact, 'artifact');
+    assert.equal(artifact.ok, true, scenario.id);
+    assert.equal(artifact.sentences.length, 8, `${scenario.id} has 8 sentences`);
+    assert.equal(scenario.issues.length, 5, `${scenario.id} has 5 issues`);
+    const seen = new Set();
+    for (const issue of scenario.issues) {
+      assert.ok(!seen.has(issue.id), `${scenario.id}/${issue.id} is unique`);
+      seen.add(issue.id);
+      for (const anchor of issue.anchors) assert.ok(anchor >= 1 && anchor <= artifact.sentences.length, `${scenario.id}/${issue.id} anchor ${anchor} is out of range`);
+      assert.ok(issue.terms.length >= 5, `${scenario.id}/${issue.id} needs key terms`);
+      assert.ok(issue.probe.endsWith('?'), `${scenario.id}/${issue.id} asks a question`);
+      assert.ok(issue.note.length > 40, `${scenario.id}/${issue.id} has an expert note`);
+      assert.ok(['major', 'minor'].includes(issue.severity), `${scenario.id}/${issue.id} has a valid severity`);
+    }
   }
 });
 
-test('the issue bank covers every issue the artifact was written to contain', () => {
+test('the issue bank covers every issue each artifact was written to contain', () => {
   assert.deepEqual(
-    scenario.issues.map((issue) => issue.id),
+    SCENARIOS[0].issues.map((issue) => issue.id),
     ['no-control', 'causal-claim', 'unclear-measurement', 'overbroad-conclusion', 'no-limitation'],
+  );
+  assert.deepEqual(
+    SCENARIOS[1].issues.map((issue) => issue.id),
+    ['unsourced-causation', 'overgeneralization', 'false-dilemma', 'missing-source', 'no-counterargument'],
+  );
+  assert.deepEqual(
+    SCENARIOS[2].issues.map((issue) => issue.id),
+    ['no-reproduction-steps', 'contradictory-evidence', 'unsupported-cause', 'no-environment-info', 'overbroad-recommendation'],
   );
 });
 
-test('the scenario is labeled as fiction and the sample draft is labeled as a sample', () => {
-  assert.match(scenario.authorNote, /fictional/);
-  assert.match(scenario.sampleNote, /not your writing/);
-  const sample = prepareText(scenario.sampleFeedback, 'feedback');
-  assert.ok(sample.sentences.length >= 4);
+test('every scenario is labeled as fiction and the sample draft is labeled as a sample', () => {
+  for (const scenario of SCENARIOS) {
+    assert.match(scenario.authorNote, /fictional/, scenario.id);
+    assert.match(scenario.sampleNote, /not your writing/, scenario.id);
+    const sample = prepareText(scenario.sampleFeedback, 'feedback');
+    assert.ok(sample.sentences.length >= 4, scenario.id);
+  }
 });
