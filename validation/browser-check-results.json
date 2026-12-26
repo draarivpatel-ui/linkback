@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T00:47:40.380Z",
+  "generatedAt": "2026-12-26T18:25:10.544Z",
   "browser": "Google Chrome, headless, throwaway profile",
   "checks": 124,
   "passed": 124,
@@ -73,17 +73,17 @@
     {
       "name": "model download progress is visible while the first analysis runs",
       "pass": true,
-      "detail": "46% (21.9 of 47.5 MB) Downloading the model and runtime from this site."
+      "detail": "0% (0.0 of 25.6 MB) Downloading the model and runtime from this site."
     },
     {
       "name": "the page stays responsive while the model loads and runs (inference in a worker)",
       "pass": true,
-      "detail": "longest main-thread stall 58 ms over 30 timer ticks"
+      "detail": "longest main-thread stall 74 ms over 36 timer ticks"
     },
     {
       "name": "first analysis uses the local model",
       "pass": true,
-      "detail": "minilm-wasm, 1014 ms including download"
+      "detail": "minilm-wasm, 1420 ms including download"
     },
     {
       "name": "download progress is hidden once the model is ready",
@@ -218,7 +218,7 @@
     {
       "name": "Markdown export contains the report sections and the uncertainty statement",
       "pass": true,
-      "detail": "4979 characters, linkback-report-bean-growth-20261226-0046.md"
+      "detail": "4979 characters, linkback-report-bean-growth-20261226-1824.md"
     },
     {
       "name": "JSON export has the report schema and every sentence",
@@ -233,7 +233,7 @@
     {
       "name": "real downloads of the Markdown and JSON reports match the exported text",
       "pass": true,
-      "detail": "linkback-report-bean-growth-20261226-0046.md, linkback-report-bean-growth-20261226-0046.json"
+      "detail": "linkback-report-bean-growth-20261226-1824.md, linkback-report-bean-growth-20261226-1824.json"
     },
     {
       "name": "no console errors, failed loads or HTTP errors (guided flow)",
@@ -433,7 +433,7 @@
     {
       "name": "after a failed start, the main button starts a new worker and reports a second failure instead of waiting",
       "pass": true,
-      "detail": "desk free after 102 ms, 2 workers created, terminated 1, 1"
+      "detail": "desk free after 103 ms, 2 workers created, terminated 1, 1"
     },
     {
       "name": "Start over after a failed worker start shows the failure and its two buttons, not a download that is not running",
@@ -453,7 +453,7 @@
     {
       "name": "the site works when hosted under a path prefix",
       "pass": true,
-      "detail": "http://127.0.0.1:63213/linkback"
+      "detail": "http://127.0.0.1:59792/linkback"
     },
     {
       "name": "under the prefix, model files load from the prefixed path",
@@ -518,7 +518,7 @@
     {
       "name": "methods diagram text is at least 12 px tall at 1440px",
       "pass": true,
-      "detail": "diagram-desktop diagram, smallest text 13.43 px"
+      "detail": "diagram-desktop diagram, smallest text 14.55 px"
     },
     {
       "name": "methods diagram text stays inside its boxes with no overlap at 1024px",
@@ -533,7 +533,7 @@
     {
       "name": "methods diagram text is at least 12 px tall at 1024px",
       "pass": true,
-      "detail": "diagram-desktop diagram, smallest text 13.43 px"
+      "detail": "diagram-desktop diagram, smallest text 14.55 px"
     },
     {
       "name": "methods diagram text stays inside its boxes with no overlap at 390px",
@@ -558,7 +558,7 @@
     {
       "name": "methods diagram text is at least 12 px tall at 821px",
       "pass": true,
-      "detail": "diagram-desktop diagram, smallest text 12.72 px"
+      "detail": "diagram-desktop diagram, smallest text 13.78 px"
     },
     {
       "name": "methods diagram text stays inside its boxes with no overlap at 800px",
@@ -573,7 +573,7 @@
     {
       "name": "methods diagram text is at least 12 px tall at 800px",
       "pass": true,
-      "detail": "diagram-mobile diagram, smallest text 16.00 px"
+      "detail": "diagram-mobile diagram, smallest text 17.33 px"
     },
     {
       "name": "methods diagram text stays inside its boxes with no overlap at 768px",
@@ -588,7 +588,7 @@
     {
       "name": "methods diagram text is at least 12 px tall at 768px",
       "pass": true,
-      "detail": "diagram-mobile diagram, smallest text 16.00 px"
+      "detail": "diagram-mobile diagram, smallest text 17.33 px"
     },
     {
       "name": "methods diagram text stays inside its boxes with no overlap at 609px",
@@ -603,7 +603,7 @@
     {
       "name": "methods diagram text is at least 12 px tall at 609px",
       "pass": true,
-      "detail": "diagram-mobile diagram, smallest text 16.00 px"
+      "detail": "diagram-mobile diagram, smallest text 17.33 px"
     },
     {
       "name": "rule-based signals agree with every expected fixture label",
@@ -627,44 +627,44 @@
     }
   ],
   "measurements": {
-    "shellReadyMs": 137,
-    "firstAnalysisMs": 1014,
-    "maxMainThreadLatenessMs": 58,
-    "timerTicksDuringAnalysis": 30,
-    "repeatAnalysisMs": 456,
+    "shellReadyMs": 69,
+    "firstAnalysisMs": 1420,
+    "maxMainThreadLatenessMs": 74,
+    "timerTicksDuringAnalysis": 36,
+    "repeatAnalysisMs": 457,
     "requestCount": 23,
     "vendorBytesServed": 8,
-    "workerStartRetryMs": 102,
-    "warmAnalysisMs": 3733,
+    "workerStartRetryMs": 103,
+    "warmAnalysisMs": 918,
     "prefixVendorRequests": 8,
     "methodsDiagram": {
       "390": {
         "drawn": "diagram-mobile",
-        "smallestTextPx": 11.33
+        "smallestTextPx": 12.28
       },
       "609": {
         "drawn": "diagram-mobile",
-        "smallestTextPx": 16
+        "smallestTextPx": 17.33
       },
       "768": {
         "drawn": "diagram-mobile",
-        "smallestTextPx": 16
+        "smallestTextPx": 17.33
       },
       "800": {
         "drawn": "diagram-mobile",
-        "smallestTextPx": 16
+        "smallestTextPx": 17.33
       },
       "821": {
         "drawn": "diagram-desktop",
-        "smallestTextPx": 12.72
+        "smallestTextPx": 13.78
       },
       "1024": {
         "drawn": "diagram-desktop",
-        "smallestTextPx": 13.43
+        "smallestTextPx": 14.55
       },
       "1440": {
         "drawn": "diagram-desktop",
-        "smallestTextPx": 13.43
+        "smallestTextPx": 14.55
       }
     },
     "fixtureAgreement": {

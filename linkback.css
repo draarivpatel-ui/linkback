@@ -17,6 +17,7 @@
   --alert: #a32b25;
   --alert-soft: #f8dedb;
   --focus: #1d1a16;
+  --btn-primary-hover: #34302a;
   --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", "Times New Roman", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -104,6 +105,9 @@ ol {
   left: var(--space-3);
   top: -4rem;
   z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   padding: var(--space-2) var(--space-3);
   background: var(--ink);
   color: var(--paper);
@@ -138,6 +142,9 @@ ol {
   color: var(--ink);
   background: none;
   border: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
   padding: var(--space-1) var(--space-2);
   margin-left: calc(var(--space-2) * -1);
   border-radius: 6px;
@@ -202,8 +209,8 @@ main:focus {
 }
 
 .btn-primary:hover {
-  background: #34302a;
-  border-color: #34302a;
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 
 .btn-quiet {
@@ -937,7 +944,7 @@ progress {
 
 .diagram-parallel-label {
   font-family: var(--sans);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   fill: var(--ink-muted);
   text-anchor: middle;
@@ -962,7 +969,7 @@ progress {
 
 .diagram-sub {
   font-family: var(--sans);
-  font-size: 12px;
+  font-size: 13px;
   fill: var(--ink-muted);
   text-anchor: middle;
 }
@@ -1109,6 +1116,33 @@ code {
 
   .panel {
     padding: var(--space-3);
+  }
+
+  .btn-small {
+    min-height: 2.75rem;
+    padding: var(--space-1) var(--space-3);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #161411;
+    --panel: #1f1c18;
+    --panel-shade: #2a2620;
+    --ink: #f3eee4;
+    --ink-muted: #beb5a6;
+    --rule: #3d372e;
+    --rule-strong: #8f8576;
+    --evidence: #a8b2ff;
+    --evidence-soft: #242847;
+    --covered: #7dd4a0;
+    --covered-soft: #1b3326;
+    --attention: #f2bf57;
+    --attention-soft: #3a2d14;
+    --alert: #ff8d85;
+    --alert-soft: #3d1e1c;
+    --focus: #f3eee4;
+    --btn-primary-hover: #ddd5c7;
   }
 }
 

@@ -6,7 +6,7 @@
   <title>LinkBack</title>
   <meta name="description" content="LinkBack is a practice studio for peer feedback. Write feedback on a fictional artifact, then see which of your sentences are tied to exact evidence, which are vague, and which expert issues you missed.">
   <meta name="referrer" content="no-referrer">
-  <meta name="color-scheme" content="light">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./linkback.css">
   <script type="module" src="./src/main.js"></script>
@@ -206,7 +206,7 @@
             </g>
             <text x="360" y="580" class="diagram-foot">No server. No account. No generated text. No inference API.</text>
           </svg>
-          <svg class="diagram-mobile" viewBox="0 0 360 800" role="img" aria-labelledby="diagram-mobile-title diagram-mobile-desc" preserveAspectRatio="xMidYMin meet">
+          <svg class="diagram-mobile" viewBox="0 0 360 820" role="img" aria-labelledby="diagram-mobile-title diagram-mobile-desc" preserveAspectRatio="xMidYMin meet">
             <title id="diagram-mobile-title">LinkBack data flow</title>
             <desc id="diagram-mobile-desc">Artifact text, feedback text and the hidden issue bank are split into sentences. A background worker turns each sentence into a vector with a small language model. Three parallel analyzers use those vectors. A coordinator merges the results into an evidence report and a revision comparison.</desc>
             <g class="diagram-box">
@@ -225,47 +225,47 @@
               <rect x="20" y="176" width="320" height="72" rx="8"></rect>
               <text x="180" y="197" class="diagram-text">Background worker: all-MiniLM-L6-v2</text>
               <text x="180" y="216" class="diagram-sub">quantized, 384 numbers per sentence</text>
-              <text x="180" y="232" class="diagram-sub">run through WebAssembly</text>
+              <text x="180" y="233" class="diagram-sub">run through WebAssembly</text>
             </g>
             <g class="diagram-arrow"><path d="M180 248 L180 268"></path><path d="M174 262 L180 270 L186 262"></path></g>
             <g class="diagram-parallel">
-              <rect x="16" y="276" width="328" height="262" rx="10"></rect>
+              <rect x="16" y="276" width="328" height="274" rx="10"></rect>
               <text x="180" y="298" class="diagram-parallel-label">Three parallel checks</text>
             </g>
             <g class="diagram-box">
-              <rect x="32" y="310" width="296" height="64" rx="8"></rect>
+              <rect x="32" y="310" width="296" height="68" rx="8"></rect>
               <text x="180" y="330" class="diagram-text">Evidence links</text>
               <text x="180" y="348" class="diagram-sub">which artifact sentence</text>
-              <text x="180" y="363" class="diagram-sub">each comment points at</text>
+              <text x="180" y="366" class="diagram-sub">each comment points at</text>
             </g>
             <g class="diagram-box">
-              <rect x="32" y="386" width="296" height="64" rx="8"></rect>
-              <text x="180" y="406" class="diagram-text">Comment quality</text>
-              <text x="180" y="424" class="diagram-sub">detail, next step and tone</text>
-              <text x="180" y="439" class="diagram-sub">from fixed rules</text>
+              <rect x="32" y="390" width="296" height="68" rx="8"></rect>
+              <text x="180" y="410" class="diagram-text">Comment quality</text>
+              <text x="180" y="428" class="diagram-sub">detail, next step and tone</text>
+              <text x="180" y="446" class="diagram-sub">from fixed rules</text>
             </g>
             <g class="diagram-box">
-              <rect x="32" y="462" width="296" height="64" rx="8"></rect>
-              <text x="180" y="482" class="diagram-text">Issue coverage</text>
-              <text x="180" y="500" class="diagram-sub">practice scenarios only</text>
-              <text x="180" y="515" class="diagram-sub">never invented</text>
+              <rect x="32" y="470" width="296" height="68" rx="8"></rect>
+              <text x="180" y="490" class="diagram-text">Issue coverage</text>
+              <text x="180" y="508" class="diagram-sub">practice scenarios only</text>
+              <text x="180" y="526" class="diagram-sub">never invented</text>
             </g>
-            <g class="diagram-arrow"><path d="M180 538 L180 560"></path><path d="M174 554 L180 562 L186 554"></path></g>
+            <g class="diagram-arrow"><path d="M180 550 L180 572"></path><path d="M174 566 L180 574 L186 566"></path></g>
             <g class="diagram-box">
-              <rect x="20" y="568" width="320" height="76" rx="8"></rect>
-              <text x="180" y="589" class="diagram-text">Coordinator</text>
-              <text x="180" y="608" class="diagram-sub">conflict rules and capped boosts</text>
-              <text x="180" y="624" class="diagram-sub">separate dimensions, no grade</text>
+              <rect x="20" y="580" width="320" height="76" rx="8"></rect>
+              <text x="180" y="601" class="diagram-text">Coordinator</text>
+              <text x="180" y="620" class="diagram-sub">conflict rules and capped boosts</text>
+              <text x="180" y="637" class="diagram-sub">separate dimensions, no grade</text>
             </g>
-            <g class="diagram-arrow"><path d="M180 644 L180 664"></path><path d="M174 658 L180 666 L186 658"></path></g>
+            <g class="diagram-arrow"><path d="M180 656 L180 676"></path><path d="M174 670 L180 678 L186 670"></path></g>
             <g class="diagram-box">
-              <rect x="20" y="672" width="320" height="64" rx="8"></rect>
-              <text x="180" y="691" class="diagram-text">Evidence report</text>
-              <text x="180" y="709" class="diagram-sub">with the revision comparison</text>
-              <text x="180" y="724" class="diagram-sub">scores and sentence pairs shown</text>
+              <rect x="20" y="684" width="320" height="68" rx="8"></rect>
+              <text x="180" y="703" class="diagram-text">Evidence report</text>
+              <text x="180" y="721" class="diagram-sub">with the revision comparison</text>
+              <text x="180" y="739" class="diagram-sub">scores and sentence pairs shown</text>
             </g>
-            <text x="180" y="762" class="diagram-foot">No server. No account.</text>
-            <text x="180" y="780" class="diagram-foot">No generated text. No inference API.</text>
+            <text x="180" y="778" class="diagram-foot">No server. No account.</text>
+            <text x="180" y="796" class="diagram-foot">No generated text. No inference API.</text>
           </svg>
           <figcaption>Every number in the report can be traced to a pair of sentences and a fixed rule.</figcaption>
         </figure>
