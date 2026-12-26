@@ -1,6 +1,6 @@
 {
   "schema": "linkback-validation/1",
-  "generatedAt": "2026-12-20T22:52:01.590Z",
+  "generatedAt": "2026-12-26T00:47:36.460Z",
   "engine": "all-MiniLM-L6-v2 (quantized) running in this browser",
   "engineId": "minilm-wasm",
   "fixtureCount": 20,

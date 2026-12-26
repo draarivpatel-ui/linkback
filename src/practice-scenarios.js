@@ -120,7 +120,7 @@ export const SCENARIOS = Object.freeze([
         description:
           'Sentence 3 says the library proves that local government works, but resident opinions after the fact do not establish what caused the council decision or whether government worked.',
         anchors: [3],
-        terms: ['proves', 'prove', 'caused', 'cause', 'because', 'leads to', 'resulted', 'due to', 'evidence', 'source', 'data', 'survey'],
+        terms: ['proves', 'prove', 'caused', 'cause', 'causation', 'unsupported', 'leads to', 'resulted', 'due to', 'evidence', 'source', 'data', 'survey'],
         probe: 'What evidence in the essay connects resident opinions to the claim that local government works?',
         note:
           'Sentence 3 treats post-opening resident satisfaction as proof that local government works. But the essay gives no survey data, no comparison to other towns, and no evidence about what the council actually did well. Satisfaction with one library does not prove a general claim about government.',
@@ -159,7 +159,7 @@ export const SCENARIOS = Object.freeze([
         description:
           'Dates and events like the March 12 meeting, the November opening, and the 2019 closure are stated without any source, so a reader cannot verify them.',
         anchors: [2, 5],
-        terms: ['source', 'cite', 'citation', 'reference', 'according to', 'verify', 'where', 'which document', 'minutes', 'record'],
+        terms: ['source', 'cite', 'citation', 'reference', 'according to', 'verify', 'unsourced', 'unverified', 'which document', 'minutes', 'record'],
         probe: 'Where could a reader check the dates and events mentioned in sentences 2 and 5?',
         note:
           'The essay states specific dates (March 12, November, 2019) and events (structural damage, council vote) without citing any source. A careful writer points to council minutes, news articles, or official records so readers can verify the facts.',

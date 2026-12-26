@@ -450,12 +450,6 @@ textarea:focus-visible {
   box-shadow: inset 3px 0 0 var(--covered);
 }
 
-.reminder {
-  margin-top: var(--space-2);
-  font-size: 0.9375rem;
-  color: var(--ink-muted);
-}
-
 .panel-editor textarea {
   margin-top: var(--space-3);
 }
@@ -808,6 +802,11 @@ progress {
 .attention li.is-alert {
   border-left-color: var(--alert);
   background: var(--alert-soft);
+}
+
+.attention li.is-good {
+  border-left-color: var(--covered);
+  background: var(--covered-soft);
 }
 
 .attention .attention-where {

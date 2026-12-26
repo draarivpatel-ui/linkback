@@ -158,3 +158,19 @@ The third independent review of commit `831f05f` found no P1 or P2 item and two 
 - The fixture record is unchanged apart from its timestamp. Agreement stays at 17 of 20 for evidence links and
   20 of 20 for each of the other three signals.
 - The honesty harness of the build station was not run in this round.
+
+## Audit fixes and three-scenario browser verification at Sat, 26 Dec 2026 00:48:00 GMT
+
+A follow-up review of commit `cc28f8f` flagged 3 P0 items and 7 P1 items. This round closes all 10 items. The code, tests and documentation in this round were written by an AI coding agent. The time in this heading was read from the clock of the build machine in UTC.
+
+- **Browser verification across all three practice scenarios.** Updated the start-screen practice list check from `=== 1` to `=== SCENARIOS.length` (`3`), and added browser smoke checks clicking, loading samples for, and running local model analysis on `civics-essay` (The New Library Ordinance) and `bug-report` (The Crashing Study Timer), in addition to `bean-growth` (Fertilizer and Bean Growth).
+- **Honest rule test suite framing.** Renamed `tests/held-out.test.js` documentation and `README.md` descriptions from "written after the rule lists were frozen" to a "regression and generalization rule test suite (rule-only mode)" with 9 clearly separated audit regression tests and 14 generalization tests, all running with `artifactVectors: null`.
+- **Documentation and count sync.** Synced exact unit test and browser check counts across `README.md`, `DEVPOST_SUBMISSION_PACK.md` and `BUILD-LOG.md`; documented the explicit-citation `partial` floor in `DEVPOST_SUBMISSION_PACK.md`; and updated singular "the practice artifact" / "the practice scenario" references to the three practice scenarios in `DEVPOST_SUBMISSION_PACK.md` and `index.html`.
+- **Rule accuracy and citation handling.**
+  - Removed directive modal `'must'` from `ABSOLUTE_TERMS` so `"You must add a control group."` is respectful and earns `direct-and-grounded` when grounded.
+  - Updated `NAMED_SENTENCE` and `analyzeGrounding` to parse plural and multi-sentence citations (`"Sentences 4 and 6"`, `"Sentences 2, 4, and 8"`) and allow `namedValid.length >= 1` while keeping `explicitCitation: true`.
+  - Replaced dead stopword key terms `'because'` and `'where'` in `civics-essay` with matchable non-stopword domain terms (`'causation'`, `'unsupported'`, `'unsourced'`, `'unverified'`) and added a unit test guarding every scenario term against stopwords.
+  - Exempted unquoted critique references to artifact words (`"Don't claim it proves causation"`, `"Instead of saying proves..."`) from `absolutist` tone; added `'good essay'`, `'really strong'` and `'agree with everything'` to `PRAISE_PHRASES`; treated `"You forgot to include..."` as `nextStep: 'missing'` unless paired with a forward directive; supported modal-plus-adverb directives (`"You should probably add..."`) and prohibitive imperatives (`"Don't claim..."`, `"Do not claim..."`) as `nextStep: 'present'`; and flagged hostile phrasing (`"Shut up"`) as `harsh`.
+- **UI, styling and worker cleanup.** Added `.attention li.is-good` positive green styling in `linkback.css`; changed rule-only `explicit-citation` notes in `src/coordinate-report.js` to say `"word-overlap score"` instead of `"semantic similarity"`; moved the feedback reminder into the `#feedback` textarea `placeholder`; hid `#sample-banner` immediately on `input`; and added `bridge.terminate()` in `src/embed-bridge.js` so `retry-model` terminates the previous worker before discarding `bridge`.
+- Unit tests: 139 tests, 139 passing (`node --test tests/`).
+- Headless Chrome: 124 of 124 checks passing (`node scripts/browser-check.mjs`), run through the shared browser lock on a throwaway profile. Fixture agreement remains 17 of 20 for evidence links and 20 of 20 for concrete detail, next step and tone.

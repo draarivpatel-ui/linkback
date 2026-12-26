@@ -201,3 +201,16 @@ test('a load the worker reports as failed keeps that worker for the next attempt
   answer(worker, 1, { type: 'loaded' });
   assert.deepEqual(await second, { id: 2, type: 'loaded' });
 });
+
+test('terminate stops the active worker, rejects open requests as cancelled and resets status', async () => {
+  const bridge = freshBridge();
+  const pending = bridge.load();
+  const worker = FakeWorker.all[0];
+
+  bridge.terminate();
+  await assert.rejects(pending, (error) => error.code === 'cancelled');
+  assert.equal(worker.terminations, 1);
+  assert.equal(worker.onmessage, null);
+  assert.equal(worker.onerror, null);
+  assert.deepEqual(bridge.status(), idle);
+});

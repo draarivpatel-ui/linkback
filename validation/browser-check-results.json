@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-20T22:52:05.016Z",
+  "generatedAt": "2026-12-26T00:47:40.380Z",
   "browser": "Google Chrome, headless, throwaway profile",
-  "checks": 117,
-  "passed": 117,
+  "checks": 124,
+  "passed": 124,
   "failed": 0,
   "results": [
     {
@@ -26,9 +26,9 @@
       "detail": "Analysis runs in your browser. Your artifact and feedback are never sent to an i"
     },
     {
-      "name": "practice artifact is listed after the primary action, not as a grid",
+      "name": "all practice artifacts are listed after the primary action, not as a grid",
       "pass": true,
-      "detail": ""
+      "detail": "3 scenarios"
     },
     {
       "name": "static shell renders before any model file is requested",
@@ -78,12 +78,12 @@
     {
       "name": "the page stays responsive while the model loads and runs (inference in a worker)",
       "pass": true,
-      "detail": "longest main-thread stall 64 ms over 25 timer ticks"
+      "detail": "longest main-thread stall 58 ms over 30 timer ticks"
     },
     {
       "name": "first analysis uses the local model",
       "pass": true,
-      "detail": "minilm-wasm, 860 ms including download"
+      "detail": "minilm-wasm, 1014 ms including download"
     },
     {
       "name": "download progress is hidden once the model is ready",
@@ -218,7 +218,7 @@
     {
       "name": "Markdown export contains the report sections and the uncertainty statement",
       "pass": true,
-      "detail": "4979 characters, linkback-report-bean-growth-20261220-2251.md"
+      "detail": "4979 characters, linkback-report-bean-growth-20261226-0046.md"
     },
     {
       "name": "JSON export has the report schema and every sentence",
@@ -233,7 +233,7 @@
     {
       "name": "real downloads of the Markdown and JSON reports match the exported text",
       "pass": true,
-      "detail": "linkback-report-bean-growth-20261220-2251.md, linkback-report-bean-growth-20261220-2251.json"
+      "detail": "linkback-report-bean-growth-20261226-0046.md, linkback-report-bean-growth-20261226-0046.json"
     },
     {
       "name": "no console errors, failed loads or HTTP errors (guided flow)",
@@ -263,7 +263,7 @@
     {
       "name": "phone layout stacks artifact, editor and report in that order",
       "pass": true,
-      "detail": "178 < 1130 < 2141"
+      "detail": "178 < 1130 < 2111"
     },
     {
       "name": "text and background colour pairs meet WCAG AA in normal mode",
@@ -433,7 +433,7 @@
     {
       "name": "after a failed start, the main button starts a new worker and reports a second failure instead of waiting",
       "pass": true,
-      "detail": "desk free after 103 ms, 2 workers created, terminated 1, 1"
+      "detail": "desk free after 102 ms, 2 workers created, terminated 1, 1"
     },
     {
       "name": "Start over after a failed worker start shows the failure and its two buttons, not a download that is not running",
@@ -453,7 +453,7 @@
     {
       "name": "the site works when hosted under a path prefix",
       "pass": true,
-      "detail": "http://127.0.0.1:52713/linkback"
+      "detail": "http://127.0.0.1:63213/linkback"
     },
     {
       "name": "under the prefix, model files load from the prefixed path",
@@ -462,6 +462,41 @@
     },
     {
       "name": "no console errors, failed loads or HTTP errors (path prefix)",
+      "pass": true,
+      "detail": "none reported"
+    },
+    {
+      "name": "practice scenario \"civics-essay\" opens with its title, 8 sentences and placeholder prompt",
+      "pass": true,
+      "detail": "{\"title\":\"The New Library Ordinance\",\"sentences\":8,\"placeholder\":\"Write as if you are speaking to the author.\",\"hasReminder\":false}"
+    },
+    {
+      "name": "sample banner hides immediately on input in \"civics-essay\"",
+      "pass": true,
+      "detail": "before=false, afterInput=true"
+    },
+    {
+      "name": "practice scenario \"civics-essay\" runs local model analysis and reports 5 hidden issues",
+      "pass": true,
+      "detail": "engine=minilm-wasm, sentences=5, issues=5"
+    },
+    {
+      "name": "practice scenario \"bug-report\" opens with its title, 8 sentences and placeholder prompt",
+      "pass": true,
+      "detail": "{\"title\":\"The Crashing Study Timer\",\"sentences\":8,\"placeholder\":\"Write as if you are speaking to the author.\",\"hasReminder\":false}"
+    },
+    {
+      "name": "sample banner hides immediately on input in \"bug-report\"",
+      "pass": true,
+      "detail": "before=false, afterInput=true"
+    },
+    {
+      "name": "practice scenario \"bug-report\" runs local model analysis and reports 5 hidden issues",
+      "pass": true,
+      "detail": "engine=minilm-wasm, sentences=5, issues=5"
+    },
+    {
+      "name": "no console errors, failed loads or HTTP errors (additional practice scenarios)",
       "pass": true,
       "detail": "none reported"
     },
@@ -592,15 +627,15 @@
     }
   ],
   "measurements": {
-    "shellReadyMs": 53,
-    "firstAnalysisMs": 860,
-    "maxMainThreadLatenessMs": 64,
-    "timerTicksDuringAnalysis": 25,
-    "repeatAnalysisMs": 610,
+    "shellReadyMs": 137,
+    "firstAnalysisMs": 1014,
+    "maxMainThreadLatenessMs": 58,
+    "timerTicksDuringAnalysis": 30,
+    "repeatAnalysisMs": 456,
     "requestCount": 23,
     "vendorBytesServed": 8,
-    "workerStartRetryMs": 103,
-    "warmAnalysisMs": 2779,
+    "workerStartRetryMs": 102,
+    "warmAnalysisMs": 3733,
     "prefixVendorRequests": 8,
     "methodsDiagram": {
       "390": {

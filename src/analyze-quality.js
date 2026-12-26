@@ -23,8 +23,8 @@ export const QUALITY_LEVELS = Object.freeze({
 const MIN_QUOTE_CHARS = 5;
 const LOCALIZED_REFERENCE = /\b(?:here|this part|this bit|this section|this sentence|this paragraph|this line|this claim|this example)\b/i;
 const SUGGESTION_MARKERS = /\b(?:instead|so that|for example|for instance|such as|i suggest|i recommend|one way|it would help|it would be better|a good idea)\b/i;
-// Numbers that are part of a location reference, as in "sentence 2", are not evidence.
-const LOCATION_NUMBER = /\b(?:sentence|sentences|line|lines|paragraph|paragraphs|section|sections|figure|fig|page|table)\s*#?\d{1,2}\b/gi;
+// Numbers that are part of a location reference, as in "sentence 2" or "sentences 4 and 6", are not evidence.
+const LOCATION_NUMBER = /\b(?:sentence|sentences|line|lines|paragraph|paragraphs|section|sections|figure|fig|page|table)\s*#?\d{1,2}\b(?:(?:\s*,\s*(?:and|or)\s+|\s*,\s*|\s+(?:and|or)\s+|\s*&\s*)#?\d{1,2}\b)*/gi;
 
 export function stripQuoted(text) {
   return String(text ?? '')

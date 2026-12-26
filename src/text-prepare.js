@@ -329,7 +329,8 @@ export const SUGGESTION_STEMS = new Set(
 );
 
 const PRAISE_PHRASES = [
-  'good job', 'great job', 'nice job', 'well done', 'great work', 'good work', 'nice work', 'awesome', 'amazing', 'love it',
+  'good job', 'great job', 'nice job', 'well done', 'great work', 'good work', 'nice work', 'good essay',
+  'really strong', 'agree with everything', 'awesome', 'amazing', 'love it',
   'loved it', 'excellent', 'fantastic', 'wonderful', 'impressive', 'really good', 'very good', 'so good', 'looks good',
   'nice', 'great', 'cool', 'perfect', 'brilliant', 'outstanding', 'neat', 'solid work', 'beautiful', 'i like', 'i love',
 ];
@@ -360,11 +361,57 @@ const CRITIQUE_PATTERNS = [
   /\bfails?\s+to\b/i,
 ];
 
-// All-or-nothing wording. "Every" and "all" are left out on purpose: they also
-// describe an artifact fairly, as in "all three trays" or "every tray".
+// All-or-nothing wording. "Every", "all" and directive "must" are left out on purpose:
+// "every"/"all" describe an artifact fairly ("all three trays"), and "must" in peer feedback
+// is normally a concrete directive ("You must add a control group.").
 const ABSOLUTE_TERMS = new Set(
-  ('always never everyone everybody nobody none nothing impossible must definitely certainly proves proven guarantee obviously').split(' '),
+  ('always never everyone everybody nobody none nothing impossible definitely certainly proves proven guarantee obviously').split(' '),
 );
+
+const ABSOLUTE_ALT = [...ABSOLUTE_TERMS].join('|');
+
+// Unquoted references that critique or report an artifact's strong wording rather than
+// making an all-or-nothing claim of the reviewer's own (e.g., "Don't claim it proves causation",
+// "Instead of saying proves...", "The word proves is too strong").
+const CRITIQUED_ABSOLUTE_PATTERNS = [
+  /\b(?:don't|do\s+not|cannot|can't|doesn't|does\s+not|didn't|did\s+not|avoid|stop|shouldn't|should\s+not|instead\s+of|rather\s+than)\s+(?:claim(?:ing)?|say(?:ing)?|writ(?:e|ing)|us(?:e|ing)|stat(?:e|ing)|argu(?:e|ing)|assum(?:e|ing)|conclud(?:e|ing)|call(?:ing)?)\b[^.;!?,]{0,60}/gi,
+  new RegExp(`\\b(?:the\\s+)?words?\\s+(?:${ABSOLUTE_ALT})\\b`, 'gi'),
+  new RegExp(`\\b(?:saying|claiming|writing)\\s+(?:that\\s+|it\\s+|this\\s+)?(?:${ABSOLUTE_ALT})\\b`, 'gi'),
+  /\b(?:sentence|sentences|line|lines|paragraph|paragraphs|section|sections|the\s+author|the\s+essay|the\s+report|the\s+abstract|the\s+conclusion)\s*(?:#?\d{1,2}\s+)?(?:says|claims|states|writes|argues)\b[^.;!?,]{0,60}/gi,
+  /\bnot\s+proven\b/gi,
+];
+
+function findOwnAbsolutes(text) {
+  let masked = String(text ?? '');
+  for (const pattern of CRITIQUED_ABSOLUTE_PATTERNS) {
+    masked = masked.replace(pattern, (match) =>
+      match.replace(new RegExp(`\\b(?:${ABSOLUTE_ALT})\\b`, 'gi'), ' '),
+    );
+  }
+  return wordsOf(masked).filter((word) => ABSOLUTE_TERMS.has(word));
+}
+
+// Past-omission or non-directive verbs before "to <verb>", as in "You forgot to include...".
+// These describe what is missing rather than giving the author a forward next step.
+const NON_DIRECTIVE_TO_VERBS = new Set(
+  ('forgot forget forgets forgetting failed fail fails failing neglected neglect neglects omitted omit omits refused refuse refuses used tried wanted seem seems seemed appear appears appeared').split(' '),
+);
+
+// Adverbs that often sit between a modal and a suggestion verb, as in "You should probably add...".
+const MODAL_ADVERBS = new Set(
+  ('also just maybe perhaps first still instead even further always never rather better').split(' '),
+);
+
+function isModalAdverb(word) {
+  return Boolean(word) && (MODAL_ADVERBS.has(word) || (word.length > 4 && word.endsWith('ly')));
+}
+
+// Verbs that turn a prohibitive imperative ("Don't claim...", "Do not say...") into a concrete next step.
+const PROHIBITIVE_VERBS = new Set([
+  ...IMPERATIVE_VERBS,
+  'claim', 'say', 'write', 'state', 'assume', 'conclude', 'generalize', 'overgeneralize',
+  'overstate', 'exaggerate', 'ignore', 'skip', 'omit', 'forget', 'leave', 'guess', 'blame',
+]);
 
 const HEDGE_TERMS = new Set(['maybe', 'perhaps', 'possibly', 'probably', 'seems', 'seem', 'somewhat', 'arguably', 'likely', 'apparently', 'sort', 'kind']);
 
@@ -380,10 +427,14 @@ const HARSH_PATTERNS = [
   /\b(?:this|it|the project|the writing|your work)\s+(?:is|'s|was)\s+(?:just\s+)?(?:garbage|trash|stupid|dumb|ridiculous|pathetic|useless|terrible|awful|horrible|nonsense|junk|the worst)\b/i,
   /\bwaste of (?:my|the)\s+time\b/i,
   /\b(?:did|do)\s+you\s+even\b/i,
-  // Dismissive phrases that attack the author's competence rather than the work.
+  // Dismissive or hostile phrases that attack the author rather than the work.
   /\b(?:you\s+)?(?:clearly\s+)?(?:have|has)\s+no\s+idea\b/i,
   /\bno\s+idea\s+(?:what|how|why)\b/i,
   /\bclueless\b/i,
+  /\bshut\s+up\b/i,
+  /\bget\s+lost\b/i,
+  /\b(?:nobody|no\s+one)\s+cares\b/i,
+  /\b(?:you|u)\s+suck\b/i,
 ];
 
 const STRUCTURE_PATTERNS = [
@@ -413,15 +464,36 @@ export function sentenceFeatures(sentenceText) {
   const startsImperative = IMPERATIVE_VERBS.has(firstWord) || (firstWord === 'please' && IMPERATIVE_VERBS.has(secondWord));
   const hasQuestion = /\?\s*$/.test(text.trim()) || /\uFF1F\s*$/.test(text.trim());
   const firstIsQuestionWord = QUESTION_STARTS.has(firstWord);
-  const verbAfterLead = words.some((word, i) => SUGGESTION_STEMS.has(stem(word)) && (i === 0 || MODALS.has(words[i - 1]) || SUGGESTION_LEADS.includes(words[i - 1])));
+  const verbAfterLead = words.some((word, i) => {
+    if (!SUGGESTION_STEMS.has(stem(word))) return false;
+    if (i === 0) return true;
+    const prev = words[i - 1];
+    if (MODALS.has(prev)) return true;
+    if (i >= 2 && MODALS.has(words[i - 2]) && isModalAdverb(prev)) return true;
+    if (prev === 'to' && i >= 2 && NON_DIRECTIVE_TO_VERBS.has(words[i - 2])) return false;
+    return SUGGESTION_LEADS.includes(prev);
+  });
   // A directive can also open a later clause, as in "...; narrow this to bean plants."
   const clauseLead = text.split(/[;:,]/).slice(1).some((clause) => {
-    const first = wordsOf(clause)[0];
-    return Boolean(first) && SUGGESTION_STEMS.has(stem(first));
+    const clauseWords = wordsOf(clause);
+    const first = clauseWords[0];
+    const second = clauseWords[1];
+    if (!first) return false;
+    return SUGGESTION_STEMS.has(stem(first)) || (first === 'please' && Boolean(second) && SUGGESTION_STEMS.has(stem(second)));
   });
+  // Prohibitive directives such as "Don't claim..." or "Do not say..." (without a subject
+  // like "You don't...") tell the author a specific thing to avoid.
+  const prohibitiveDirective =
+    text.split(/[;:,]/).some((clause) => {
+      const match = clause.trim().match(/^(?:(?:so|and|but|then|please)\s+)?(?:don['\u2019]t|do\s+not)\s+(?:just\s+|simply\s+)?([a-z]+)\b/i);
+      return Boolean(match && PROHIBITIVE_VERBS.has(match[1].toLowerCase()));
+    }) ||
+    [...text.matchAll(/\b(?:shouldn['\u2019]t|should\s+not)\s+(?:just\s+|simply\s+)?([a-z]+)\b/gi)].some((match) =>
+      PROHIBITIVE_VERBS.has(match[1].toLowerCase()),
+    );
   // "You need a control group" or "you need to add one" is a directive, not just a critique.
   const youNeedDirective = /\b(?:you|u)\s+need\s+(?:to\s+)?[a-z]/i.test(text);
-  const suggestsAction = verbAfterLead || clauseLead || youNeedDirective;
+  const suggestsAction = verbAfterLead || clauseLead || prohibitiveDirective || youNeedDirective;
 
   const negatedPraise = /\b(?:not|isn't|is not|wasn't|was not)\s+(?:that\s+|very\s+|so\s+)?(?:good|great|nice|awesome|amazing|excellent|fantastic|wonderful|perfect|brilliant|impressive)\b/i.test(text);
   const praiseFound = negatedPraise ? [] : findPhrases(PRAISE_PHRASES);
@@ -452,7 +524,7 @@ export function sentenceFeatures(sentenceText) {
     critiqueWords,
     hasCritique,
     hasBut,
-    absolutes: findTerms(ABSOLUTE_TERMS),
+    absolutes: findOwnAbsolutes(text),
     hedges: findTerms(HEDGE_TERMS).concat(/\b(?:i think|i feel|i believe|kind of|sort of|a bit|a little)\b/i.test(joined) ? ['hedging phrase'] : []),
     harsh: findTerms(HARSH_TERMS),
     harshPatterns: HARSH_PATTERNS.filter((pattern) => pattern.test(text)),

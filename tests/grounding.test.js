@@ -87,6 +87,23 @@ test('a single named sentence becomes the anchor and counts as grounded even wit
   assert.equal(result[0].alternative.index, 0);
 });
 
+test('plural and multi-sentence citations match every listed sentence and keep explicitCitation', () => {
+  assert.deepEqual([...namedSentences('Sentences 4 and 6 conflict.')], [3, 5]);
+  assert.deepEqual([...namedSentences('Check sentences 2, 4, and 8.')], [1, 3, 7]);
+  assert.deepEqual([...namedSentences('Sentences 4 & 8 overgeneralize.')], [3, 7]);
+
+  const artifactText = 'One. Two. Three. Four. Five. Six. Seven. Eight.';
+  const { artifact, feedback } = desk('Sentences 4 and 6 contradict each other.', artifactText);
+  const artifactVectors = artifact.sentences.map((_, i) => oneHot(i, 10));
+  const result = analyzeGrounding({ artifact, feedback, artifactVectors, feedbackVectors: [oneHot(0, 10)] });
+  assert.ok([3, 5].includes(result[0].anchor.index), 'anchors to one of the cited sentences');
+  assert.equal(result[0].explicitCitation, true);
+  assert.equal(result[0].namedAnchor, true);
+  assert.equal(result[0].label, 'partial');
+  assert.equal(result[0].alternative.moreSimilarByMeaning, true);
+  assert.equal(result[0].alternative.index, 0);
+});
+
 test('a sentence number that does not exist is reported instead of silently re-pointed', async () => {
   const { runAnalysis } = await import('../src/coordinate-report.js');
   const { artifact, feedback } = desk('Sentence 12 makes no sense.', 'One sentence here. Another one there.');

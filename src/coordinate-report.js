@@ -89,17 +89,19 @@ function capLabel(groundingEntry, engineId) {
   // An explicit citation of a valid sentence number is direct evidence of a link.
   // The label already reflects this; here we only add a transparency note.
   if (groundingEntry.explicitCitation && raw < GROUND.partial) {
+    const scoreKind = engineId === 'rules-only' ? 'word-overlap score' : 'semantic similarity';
     notes.push({
       code: 'explicit-citation',
       tone: 'info',
-      text: `You named sentence ${groundingEntry.anchor.number} directly, so this counts as tied to it. The semantic similarity on its own is ${(raw * 100).toFixed(0)} percent, shown here as a separate reading.`,
+      text: `You named sentence ${groundingEntry.anchor.number} directly, so this counts as tied to it. The ${scoreKind} on its own is ${(raw * 100).toFixed(0)} percent, shown here as a separate reading.`,
     });
   }
 
   // An exact quote can lift a borderline anchor to partial, but never straight to strong.
   if (label === 'strong' && raw < GROUND.partial) {
     label = 'partial';
-    notes.push({ code: 'capped', tone: 'info', text: 'An exact quote raised this score, but the semantic match on its own is weak, so this counts as a partial anchor.' });
+    const matchKind = engineId === 'rules-only' ? 'word-overlap score' : 'semantic match';
+    notes.push({ code: 'capped', tone: 'info', text: `An exact quote raised this score, but the ${matchKind} on its own is weak, so this counts as a partial anchor.` });
   }
   if (engineId === 'rules-only' && label === 'strong') {
     label = 'partial';

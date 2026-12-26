@@ -295,7 +295,12 @@ async function main() {
     check('one primary and one secondary action on the start screen', (await page.count('[data-action="start-guided"]')) === 1 && (await page.count('[data-action="start-own"]')) === 1);
     const privacy = await page.text('#privacy-note');
     check('privacy note states that analysis runs in the browser', /runs in your browser/i.test(privacy) && /never sent to an inference server/i.test(privacy), privacy.slice(0, 80));
-    check('practice artifact is listed after the primary action, not as a grid', (await page.count('.practice-list .practice-item')) === 1 && (await page.evaluate(`document.querySelector('.practice').compareDocumentPosition(document.querySelector('.start-actions')) & Node.DOCUMENT_POSITION_PRECEDING`) !== 0));
+    check(
+      'all practice artifacts are listed after the primary action, not as a grid',
+      (await page.count('.practice-list .practice-item')) === SCENARIOS.length &&
+        (await page.evaluate(`document.querySelector('.practice').compareDocumentPosition(document.querySelector('.start-actions')) & Node.DOCUMENT_POSITION_PRECEDING`) !== 0),
+      `${await page.count('.practice-list .practice-item')} scenarios`,
+    );
     const vendorBefore = vendorPaths(server.requests);
     check('static shell renders before any model file is requested', vendorBefore.length === 0 && chrome.activity.sessions.size === 1, `vendor requests so far: ${vendorBefore.length}`);
     await settleScreen(page, '#screen-start');
@@ -867,6 +872,49 @@ async function main() {
     INFO.prefixVendorRequests = vendorPaths(prefixed.requests).filter((p) => p.startsWith('/linkback/vendor/')).length;
     check('under the prefix, model files load from the prefixed path', INFO.prefixVendorRequests >= 5, `${INFO.prefixVendorRequests} vendor requests under /linkback`);
     await consoleClean(chrome, 'path prefix');
+    });
+
+
+    await runSection('14b. Additional practice scenarios', async () => {
+    // Verify the remaining two practice scenarios (civics-essay and bug-report) end-to-end
+    // in the real browser, along with the feedback placeholder and input-time sample banner dismissal.
+    for (const scenarioId of ['civics-essay', 'bug-report']) {
+      const target = SCENARIOS.find((item) => item.id === scenarioId);
+      await page.click('.brand[data-action="home"]');
+      await page.waitFor('!document.querySelector("#screen-start").hidden', { timeout: 5000 });
+      await page.click(`[data-scenario="${scenarioId}"]`);
+      await page.waitFor('!document.querySelector("#screen-desk").hidden', { timeout: 10000 });
+      const editorMeta = await page.evaluate('({ title: document.querySelector("#desk-title").textContent, sentences: document.querySelectorAll("#artifact-sentences .sentence").length, placeholder: document.querySelector("#feedback").placeholder, hasReminder: Boolean(document.querySelector(".reminder")) })');
+      check(
+        `practice scenario "${scenarioId}" opens with its title, 8 sentences and placeholder prompt`,
+        editorMeta.title === target.title && editorMeta.sentences === 8 && /speaking to the author/i.test(editorMeta.placeholder) && !editorMeta.hasReminder,
+        JSON.stringify(editorMeta),
+      );
+      await page.click('[data-action="load-sample"]');
+      const bannerBefore = await page.evaluate('document.querySelector("#sample-banner").hidden');
+      await appendFeedback(page, ' ');
+      const bannerAfterInput = await page.evaluate('document.querySelector("#sample-banner").hidden');
+      check(
+        `sample banner hides immediately on input in "${scenarioId}"`,
+        bannerBefore === false && bannerAfterInput === true,
+        `before=${bannerBefore}, afterInput=${bannerAfterInput}`,
+      );
+      await page.click('[data-action="load-sample"]');
+      await page.click('#analyze-button');
+      await waitReport(page, 1, 60000);
+      const scenarioState = await getState(page);
+      const issueCount = await page.count('#issues .issue');
+      const extraCheck =
+        scenarioId === 'civics-essay'
+          ? scenarioState.report.sentences.filter((s) => s.notes.some((n) => n.code === 'vague-praise')).length >= 3
+          : scenarioState.report.sentences.length === 5;
+      check(
+        `practice scenario "${scenarioId}" runs local model analysis and reports 5 hidden issues`,
+        scenarioState.scenarioId === scenarioId && scenarioState.engine === 'minilm-wasm' && scenarioState.report.sentences.length === 5 && issueCount === 5 && extraCheck,
+        `engine=${scenarioState.engine}, sentences=${scenarioState.report.sentences.length}, issues=${issueCount}`,
+      );
+    }
+    await consoleClean(chrome, 'additional practice scenarios');
     });
 
 

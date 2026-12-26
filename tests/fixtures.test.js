@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FIXTURE_CATEGORIES, SCENARIOS, VALIDATION_FIXTURES } from '../src/practice-scenarios.js';
-import { prepareText } from '../src/text-prepare.js';
+import { STOPWORDS, prepareText } from '../src/text-prepare.js';
+import { termHits } from '../src/analyze-coverage.js';
 
 test('the fixture set is complete and well formed', () => {
   assert.ok(VALIDATION_FIXTURES.length >= 18);
@@ -79,4 +80,21 @@ test('every scenario is labeled as fiction and the sample draft is labeled as a 
     const sample = prepareText(scenario.sampleFeedback, 'feedback');
     assert.ok(sample.sentences.length >= 4, scenario.id);
   }
+});
+
+test('every single-word key term across all scenarios is matchable and not a stopword', () => {
+  const deadTerms = [];
+  for (const scenario of SCENARIOS) {
+    for (const issue of scenario.issues) {
+      for (const term of issue.terms) {
+        if (!term.includes(' ') && STOPWORDS.has(term.toLowerCase())) {
+          deadTerms.push(`${scenario.id}/${issue.id}:${term}`);
+        }
+        if (!termHits(issue, `This mentions ${term} clearly.`).includes(term)) {
+          deadTerms.push(`unmatchable:${scenario.id}/${issue.id}:${term}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(deadTerms, []);
 });

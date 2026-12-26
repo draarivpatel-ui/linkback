@@ -75,7 +75,7 @@ export function createEmbedBridge({ onProgress, onLog } = {}) {
         return result;
       })
       .catch((error) => {
-        loadError = error;
+        if (error?.code !== 'cancelled') loadError = error;
         loading = null;
         throw error;
       });
@@ -95,5 +95,19 @@ export function createEmbedBridge({ onProgress, onLog } = {}) {
     return { ready, loading: !ready && Boolean(loading), loadError: loadError ? loadError.message : null };
   }
 
-  return { load, embed, status };
+  function terminate() {
+    rejectAll(Object.assign(new Error('The model worker was terminated.'), { code: 'cancelled' }));
+    loading = null;
+    loadError = null;
+    ready = false;
+    if (worker) {
+      const current = worker;
+      worker = null;
+      current.onmessage = null;
+      current.onerror = null;
+      current.terminate();
+    }
+  }
+
+  return { load, embed, status, terminate };
 }

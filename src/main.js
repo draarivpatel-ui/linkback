@@ -516,7 +516,10 @@ document.addEventListener('click', (event) => {
       break;
     case 'retry-model':
       state.forceRules = false;
-      bridge = null;
+      if (bridge) {
+        bridge.terminate();
+        bridge = null;
+      }
       fileProgress.clear();
       elements.fallbackRow().hidden = true;
       setModelState('idle', MODEL_IDLE);
@@ -576,8 +579,16 @@ document.addEventListener('click', (event) => {
   }
 });
 
+function syncSampleBanner() {
+  if (state.sampleLoaded && elements.feedback().value !== state.scenario?.sampleFeedback) {
+    state.sampleLoaded = false;
+    elements.sampleBanner().hidden = true;
+  }
+}
+
 elements.feedback().addEventListener('input', () => {
   elements.feedbackError().hidden = true;
+  syncSampleBanner();
   updateCount();
 });
 
@@ -595,11 +606,7 @@ elements.ownForm().addEventListener('submit', (event) => {
   openOwn(prepared);
 });
 
-elements.feedback().addEventListener('change', () => {
-  if (state.sampleLoaded && elements.feedback().value !== state.scenario?.sampleFeedback) {
-    elements.sampleBanner().hidden = true;
-  }
-});
+elements.feedback().addEventListener('change', syncSampleBanner);
 
 updateCount();
 setModelState('idle', MODEL_IDLE);

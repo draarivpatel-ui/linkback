@@ -62,15 +62,23 @@ export function labelFor(score) {
   return 'weak';
 }
 
-// Numbers that are part of a location reference, as in "sentence 2", are not evidence.
-const LOCATION_NUMBER = /\b(?:sentence|sentences|line|lines|paragraph|paragraphs|section|sections|figure|fig|page|table)\s*#?\d{1,2}\b/gi;
+// Numbers that are part of a location reference, as in "sentence 2" or "sentences 4 and 6", are not evidence.
+const LOCATION_NUMBER = /\b(?:sentence|sentences|line|lines|paragraph|paragraphs|section|sections|figure|fig|page|table)\s*#?\d{1,2}\b(?:(?:\s*,\s*(?:and|or)\s+|\s*,\s*|\s+(?:and|or)\s+|\s*&\s*)#?\d{1,2}\b)*/gi;
 
-// A sentence the feedback names directly, as in "Sentence 7 claims".
-const NAMED_SENTENCE = /\b(?:sentence|line|paragraph|section)\s*#?(\d{1,2})\b/gi;
+// A sentence or list of sentences the feedback names directly, as in "Sentence 7 claims"
+// or "Sentences 4 and 6 conflict".
+const NAMED_SENTENCE = /\b(?:sentence|sentences|line|lines|paragraph|paragraphs|section|sections)\s*#?(\d{1,2})\b((?:(?:\s*,\s*(?:and|or)\s+|\s*,\s*|\s+(?:and|or)\s+|\s*&\s*)#?\d{1,2}\b)*)/gi;
 
 export function namedSentences(feedbackText) {
   const out = new Set();
-  for (const match of String(feedbackText ?? '').matchAll(NAMED_SENTENCE)) out.add(Number(match[1]) - 1);
+  for (const match of String(feedbackText ?? '').matchAll(NAMED_SENTENCE)) {
+    out.add(Number(match[1]) - 1);
+    if (match[2]) {
+      for (const extra of match[2].matchAll(/\d{1,2}/g)) {
+        out.add(Number(extra[0]) - 1);
+      }
+    }
+  }
   return out;
 }
 
@@ -147,13 +155,15 @@ export function analyzeGrounding({ artifact, feedback, artifactVectors, feedback
     const namedValid = namedAll.filter((n) => n >= 0 && n < count);
     const namedOutOfRange = namedAll.filter((n) => n < 0 || n >= count).map((n) => n + 1);
 
-    // A comment that names exactly one sentence that exists is anchored there. Naming
-    // a sentence is direct evidence, so it outranks a sentence that is merely more
-    // similar in meaning. That more similar sentence is kept as a visible alternative.
+    // A comment that names one or more sentences that exist is anchored to the
+    // highest-scoring cited sentence. Naming a sentence is direct evidence, so it
+    // outranks an uncited sentence that is merely more similar in meaning. That more
+    // similar uncited sentence is kept as a visible alternative.
     let best = candidates[0];
     let byMeaning = null;
-    if (namedValid.length === 1) {
-      const namedCandidate = candidates.find((candidate) => candidate.index === namedValid[0]);
+    if (namedValid.length >= 1) {
+      const namedValidSet = new Set(namedValid);
+      const namedCandidate = candidates.find((candidate) => namedValidSet.has(candidate.index));
       if (namedCandidate && namedCandidate !== best) {
         byMeaning = best;
         best = namedCandidate;
@@ -164,11 +174,11 @@ export function analyzeGrounding({ artifact, feedback, artifactVectors, feedback
     const nearTie = !byMeaning && Boolean(runnerUp) && best.adjusted >= GROUND.partial && best.adjusted - runnerUp.adjusted <= GROUND.ambiguousGap;
     const showAlternative = Boolean(byMeaning) || nearTie;
 
-    // An explicit citation of a valid sentence number is direct evidence that the
-    // comment is tied to that sentence. The label reflects the citation (at least
-    // partial), while the raw similarity stays visible as a separate semantic reading.
+    // An explicit citation of one or more valid sentence numbers is direct evidence
+    // that the comment is tied to a cited sentence. The label reflects the citation
+    // (at least partial), while the raw similarity stays visible as a separate reading.
     const namedAnchor = Boolean(best.boost.parts.some((part) => part.kind === 'named-sentence'));
-    const explicitCitation = namedAnchor && namedValid.length === 1;
+    const explicitCitation = namedAnchor && namedValid.length >= 1;
     let label = labelFor(best.adjusted);
     if (explicitCitation && label === 'weak') label = 'partial';
 

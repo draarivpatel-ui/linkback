@@ -141,6 +141,14 @@ test('rule-only analysis is labeled and never claims a strong anchor', async () 
   assert.equal(report.coverage.mode, 'rules-only');
 });
 
+test('rule-only explicit citation note says word-overlap score, not semantic similarity', async () => {
+  const report = await run('Sentence 4 is overstated.', { embed: null });
+  const note = report.sentences[0].notes.find((item) => item.code === 'explicit-citation');
+  assert.ok(note, 'explicit-citation note is present');
+  assert.match(note.text, /The word-overlap score on its own is \d+ percent/);
+  assert.equal(/semantic similarity/i.test(note.text), false);
+});
+
 test('repeating an analysis on unchanged input gives an identical report', async () => {
   const first = await run(scenario.sampleFeedback);
   const second = await run(scenario.sampleFeedback);
