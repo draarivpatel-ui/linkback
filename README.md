@@ -8,6 +8,12 @@ The loop is read, write, inspect evidence, revise, compare.
 
 ![How a check runs](assets/architecture.svg)
 
+## Project links
+
+- **Live app:** https://aariv.xyz/linkback/
+- **Repository:** https://github.com/draarivpatel-ui/linkback
+- **Demo video:** https://youtu.be/cc1aIWTENXA
+
 ## The problem
 
 Peer review is common because teacher time is scarce, but students are often asked to review classmates without being shown what good feedback looks like. The results are comments such as "good job" or "make it clearer". Those comments neither point to evidence nor tell the author what to try next.
